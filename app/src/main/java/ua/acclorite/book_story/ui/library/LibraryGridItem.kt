@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import ua.acclorite.book_story.R
+import ua.acclorite.book_story.ui.navigator.coverOrigin
 import ua.acclorite.book_story.presentation.library.model.SelectableBook
 import ua.acclorite.book_story.ui.common.components.common.AsyncCoverImage
 
@@ -47,7 +48,7 @@ fun LibraryGridItem(
         val width = minOf(height * ratio, maxWidth * .84f)
         // Keep one baseline even if a landscape cover needs less height.
         Spacer(Modifier.height(height))
-        Box(Modifier.size(width, minOf(height, width / ratio))
+        Box(Modifier.size(width, minOf(height, width / ratio)).coverOrigin(data.id)
             .graphicsLayer {
                 transformOrigin = TransformOrigin(.5f, 1f)
                 scaleX = lift

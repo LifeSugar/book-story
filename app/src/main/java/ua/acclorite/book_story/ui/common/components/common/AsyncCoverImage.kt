@@ -33,6 +33,7 @@ fun AsyncCoverImage(
     modifier: Modifier,
     alpha: Float = 1f,
     grayscale: Boolean = LocalSettings.current.libraryGrayscaleCovers.value,
+    scale: ContentScale? = null,
     onAspectRatio: ((Float) -> Unit)? = null
 ) {
     AsyncImage(
@@ -44,7 +45,7 @@ fun AsyncCoverImage(
         modifier = modifier,
         alpha = alpha,
         colorFilter = if (grayscale) coverGrayscale else null,
-        contentScale = if (onAspectRatio == null) ContentScale.Crop else ContentScale.Fit,
+        contentScale = scale ?: if (onAspectRatio == null) ContentScale.Crop else ContentScale.Fit,
         onSuccess = { state ->
             val image = state.result.drawable
             if (image.intrinsicWidth > 0 && image.intrinsicHeight > 0) {

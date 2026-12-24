@@ -48,7 +48,24 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/leaf_shortcuts" />
         </activity>
+
+        <receiver android:name=".widget.WordWidget" android:exported="false" android:label="@string/widget_word">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/leaf_word_widget" />
+        </receiver>
+        <receiver android:name=".widget.QuoteWidget" android:exported="false" android:label="@string/widget_quote">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/leaf_quote_widget" />
+        </receiver>
+
+        <activity android:name=".widget.WidgetActivity" android:exported="false"
+            android:theme="@style/BookStory" android:label="@string/app_name" />
 
         <!-- Crash activity -->
         <activity

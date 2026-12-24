@@ -44,7 +44,7 @@ android {
     // Build types configuration
     buildTypes {
         getByName("debug") {
-            versionNameSuffix = "-leaf.7"
+            versionNameSuffix = "-leaf.8"
         }
 
         getByName("release") {

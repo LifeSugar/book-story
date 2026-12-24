@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import ua.acclorite.book_story.presentation.reader.ReaderScreen
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.lifecycle.withCreationCallback
@@ -60,17 +62,25 @@ fun Navigator(
         navigator.pop()
     }
 
-    CompositionLocalProvider(LocalNavigator provides navigator) {
+    val covers = remember { ShelfCovers() }
+    CompositionLocalProvider(LocalNavigator provides navigator, LocalShelfCovers provides covers) {
         AnimatedContent(
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surface),
             targetState = currentScreen.value,
             transitionSpec = {
-                transitionSpec(this, lastEvent.value)
+                when {
+                    targetState is ReaderScreen -> enterBook()
+                    initialState is ReaderScreen -> leaveBook()
+                    else -> transitionSpec(this, lastEvent.value)
+                }
             },
             contentKey = contentKey,
-            content = { content(it) }
+            content = { screen ->
+                if (screen is ReaderScreen) BookMotion(screen.bookId) { content(screen) }
+                else content(screen)
+            }
         )
     }
 }

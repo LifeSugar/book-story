@@ -6,6 +6,9 @@
 
 package ua.acclorite.book_story.data.repository
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import ua.acclorite.book_story.widget.WidgetViews
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import ua.acclorite.book_story.core.CoverImage
@@ -24,6 +27,8 @@ import javax.inject.Singleton
 
 @Singleton
 class BookRepositoryImpl @Inject constructor(
+    @ApplicationContext private val app: Context,
+    private val readingCache: ua.acclorite.book_story.data.paging.ReadingCache,
     private val database: BookDatabase,
     private val bookMapper: BookMapper,
     private val fileMapper: FileMapper,
@@ -66,6 +71,7 @@ class BookRepositoryImpl @Inject constructor(
     override suspend fun addBook(book: Book): Result<Unit> = runCatching {
         withContext(Dispatchers.IO) {
             database.bookDao.insertBook(bookMapper.toBookEntity(book))
+            WidgetViews.libraryChanged(app)
         }
     }
 
@@ -82,6 +88,8 @@ class BookRepositoryImpl @Inject constructor(
             database.bookDao.deleteBook(bookMapper.toBookEntity(book)).also {
                 if (it == 0) throw Exception("Could not delete book in database.")
             }
+            readingCache.remove(book.id)
+            WidgetViews.libraryChanged(app)
         }
     }
 

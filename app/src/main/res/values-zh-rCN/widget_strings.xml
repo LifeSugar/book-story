@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="widget_word">随机生词</string>
+    <string name="widget_quote">书中摘句</string>
+    <string name="widget_word_description">复习收藏的生词和语境释义</string>
+    <string name="widget_quote_description">从指定书籍或书柜随机摘录原句</string>
+    <string name="widget_next">换一条</string>
+    <string name="widget_word_example">serendipity</string>
+    <string name="widget_word_credit">n. 偶然发现美好事物的幸运</string>
+    <string name="widget_quote_example">行到水穷处，坐看云起时。</string>
+    <string name="widget_quote_credit">终南别业\n王维</string>
+</resources>

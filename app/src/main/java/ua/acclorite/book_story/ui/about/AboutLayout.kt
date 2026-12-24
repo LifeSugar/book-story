@@ -54,11 +54,11 @@ fun AboutLayout(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painterResource(id = R.drawable.leaf_icon),
+                    painterResource(id = R.drawable.leaf_mark),
                     contentDescription = stringResource(id = R.string.app_icon_content_desc),
                     modifier = Modifier
                         .padding(14.dp)
-                        .size(120.dp),
+                        .size(76.dp),
                     tint = MaterialTheme.colorScheme.secondary
                 )
             }

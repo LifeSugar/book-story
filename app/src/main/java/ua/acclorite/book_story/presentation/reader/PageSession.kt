@@ -29,7 +29,8 @@ class PageSession(
         private set
     private var previous: PageTarget? = null
     private var next: PageTarget? = null
-    private var ready = false
+    internal var ready by mutableStateOf(false)
+        private set
     internal var motion = 0
         private set
     private var returnTo: PageTarget? = null

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp" android:height="160dp"
+    android:viewportWidth="160" android:viewportHeight="160">
+    <group android:translateX="26" android:translateY="26">
+        <path android:pathData="@string/leaf_veins" android:strokeColor="#F3F3F3"
+            android:strokeWidth="2.85" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

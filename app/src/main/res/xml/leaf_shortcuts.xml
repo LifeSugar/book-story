@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="resume" android:icon="@drawable/leaf_action_resume"
+        android:shortcutShortLabel="@string/shortcut_resume">
+        <intent android:action="ua.acclorite.book_story.leaf.RESUME"
+            android:targetPackage="ua.acclorite.book_story.leaf"
+            android:targetClass="ua.acclorite.book_story.presentation.main.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="search" android:icon="@drawable/leaf_action_search"
+        android:shortcutShortLabel="@string/shortcut_search">
+        <intent android:action="ua.acclorite.book_story.leaf.SEARCH"
+            android:targetPackage="ua.acclorite.book_story.leaf"
+            android:targetClass="ua.acclorite.book_story.presentation.main.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="words" android:icon="@drawable/leaf_action_words"
+        android:shortcutShortLabel="@string/shortcut_words">
+        <intent android:action="ua.acclorite.book_story.leaf.WORDS"
+            android:targetPackage="ua.acclorite.book_story.leaf"
+            android:targetClass="ua.acclorite.book_story.presentation.main.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="import" android:icon="@drawable/leaf_action_import"
+        android:shortcutShortLabel="@string/shortcut_import">
+        <intent android:action="ua.acclorite.book_story.leaf.IMPORT"
+            android:targetPackage="ua.acclorite.book_story.leaf"
+            android:targetClass="ua.acclorite.book_story.presentation.main.MainActivity" />
+    </shortcut>
+</shortcuts>

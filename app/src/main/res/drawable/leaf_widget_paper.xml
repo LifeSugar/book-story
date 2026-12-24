@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <corners android:radius="21dp" />
+            <gradient android:angle="270" android:startColor="@color/widget_edge" android:endColor="@color/widget_base" />
+        </shape>
+    </item>
+    <item android:left="1dp" android:right="1dp" android:top="1dp" android:bottom="2dp">
+        <shape>
+            <corners android:radius="20dp" />
+            <solid android:color="@color/widget_paper" />
+        </shape>
+    </item>
+</layer-list>

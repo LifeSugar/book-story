@@ -151,6 +151,7 @@ fun ReaderLayout(
         Column(
             Modifier
                 .fillMaxSize()
+                .captureReadingPage(!isLoading && !showMenu && toolbarHidden, listState)
                 .background(backgroundColor)
                 .then(
                     if (!isLoading && toolbarHidden) {

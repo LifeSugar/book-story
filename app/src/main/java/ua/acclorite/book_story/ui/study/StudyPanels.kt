@@ -132,7 +132,7 @@ private fun Shelf(study: Study, closeMenu: () -> Unit) {
 }
 
 @Composable
-private fun LocalWord(word: SavedWord) {
+internal fun LocalWord(word: SavedWord) {
     var expanded by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     Spacer(Modifier.height(10.dp))

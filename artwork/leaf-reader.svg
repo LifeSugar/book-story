@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="18 18 72 72" role="img" aria-labelledby="name">
+  <title id="name">leaf reader</title>
+  <defs>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="54" y1="0" x2="54" y2="108">
+      <stop stop-color="#fff"/><stop offset=".5" stop-color="#ededed"/><stop offset="1" stop-color="#d8d8d8"/>
+    </linearGradient>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="54" y1="27" x2="54" y2="81">
+      <stop stop-color="#404040"/><stop offset="1" stop-color="#181818"/>
+    </linearGradient>
+    <path id="leaf" d="M54,28 C45,35 36,45 36,55.5 C36,65.4 42.8,72.7 54,74.6 C65.2,72.7 72,65.4 72,55.5 C72,45 63,35 54,28 Z M54,39.2 V80 M42.1,40 C44.6,44.5 49.8,46.7 54,49.5 C58.2,46.7 63.4,44.5 65.9,40 M37.5,48.5 C40.8,54.3 48.1,56.1 54,60 C59.9,56.1 67.2,54.3 70.5,48.5 M36.3,58 C40.6,63.9 48.6,65.1 54,69.9 C59.4,65.1 67.4,63.9 71.7,58"/>
+  </defs>
+  <rect x="18" y="18" width="72" height="72" rx="17" fill="url(#paper)"/>
+  <g fill="none" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#leaf" y=".95" stroke="#fff"/>
+    <use xlink:href="#leaf" y="-.55" stroke="#000" stroke-opacity=".208"/>
+    <use xlink:href="#leaf" stroke="url(#ink)"/>
+  </g>
+</svg>

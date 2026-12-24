@@ -106,6 +106,12 @@ class SettingsManager @Inject constructor(
         key = booleanPreferencesKey("double_press_exit"), default = false
     )
 
+    val interfaceFont = setting<FontWithName, String>(
+        key = stringPreferencesKey("leaf_interface_font"), default = ReaderData.fonts.first(),
+        serialize = { it.id },
+        deserialize = { id -> ReaderData.fonts.firstOrNull { it.id == id } ?: ReaderData.fonts.first() }
+    )
+
     /* ------ Reader ----------------------------- */
     val fontFamily = setting<FontWithName, String>(
         key = stringPreferencesKey("font"), default = ReaderData.fonts[0],

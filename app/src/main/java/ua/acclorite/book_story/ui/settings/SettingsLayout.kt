@@ -10,7 +10,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
+import android.content.Intent
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.ui.platform.LocalContext
+import ua.acclorite.book_story.widget.WidgetActivity
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.DisplaySettings
 import androidx.compose.material.icons.outlined.Explore
@@ -96,6 +100,18 @@ fun SettingsLayout(
                 description = stringResource(id = R.string.library_settings_desc)
             ) {
                 navigateToLibrarySettings()
+            }
+        }
+
+        item {
+            val context = LocalContext.current
+            SettingsLayoutItem(
+                index = 5,
+                icon = Icons.Outlined.Widgets,
+                title = "桌面小组件",
+                description = "随机生词、书中摘句"
+            ) {
+                context.startActivity(Intent(context, WidgetActivity::class.java))
             }
         }
 

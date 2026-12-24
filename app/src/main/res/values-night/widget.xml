@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <color name="widget_edge">#FF414141</color>
+    <color name="widget_paper">#FF2C2C2C</color>
+    <color name="widget_base">#FF171717</color>
+    <color name="widget_ink">#FFF0F0F0</color>
+    <color name="widget_dim">#FFBBBBBB</color>
+</resources>

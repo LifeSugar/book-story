@@ -34,6 +34,14 @@ object ReaderData {
             FontFamily(Font(R.font.leaf_song))
         ),
         FontWithName(
+            "leaf_zhuque", UIText.StringValue("朱雀仿宋"),
+            FontFamily(Font(R.font.leaf_zhuque))
+        ),
+        FontWithName(
+            "leaf_tinos", UIText.StringValue("Tinos"),
+            FontFamily(Font(R.font.leaf_tinos))
+        ),
+        FontWithName(
             "leaf_literata", UIText.StringValue("Literata"),
             provideVariableFontFamily(R.font.leaf_literata, R.font.leaf_literata_italic)
         ),

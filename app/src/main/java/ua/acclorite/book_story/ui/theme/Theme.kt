@@ -14,6 +14,8 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import ua.acclorite.book_story.ui.theme.model.Theme
@@ -25,6 +27,7 @@ fun BookStoryTheme(
     isDark: Boolean,
     isPureDark: Boolean,
     themeContrast: ThemeContrast,
+    interfaceFont: FontFamily = FontFamily.Default,
     content: @Composable () -> Unit
 ) {
     val view = LocalView.current
@@ -57,7 +60,26 @@ fun BookStoryTheme(
     MaterialTheme(
         colorScheme = animatedColorScheme,
         shapes = Shapes(),
-        typography = Typography(),
+        typography = remember(interfaceFont) {
+            val base = Typography()
+            base.copy(
+                displayLarge = base.displayLarge.copy(fontFamily = interfaceFont),
+                displayMedium = base.displayMedium.copy(fontFamily = interfaceFont),
+                displaySmall = base.displaySmall.copy(fontFamily = interfaceFont),
+                headlineLarge = base.headlineLarge.copy(fontFamily = interfaceFont),
+                headlineMedium = base.headlineMedium.copy(fontFamily = interfaceFont),
+                headlineSmall = base.headlineSmall.copy(fontFamily = interfaceFont),
+                titleLarge = base.titleLarge.copy(fontFamily = interfaceFont),
+                titleMedium = base.titleMedium.copy(fontFamily = interfaceFont),
+                titleSmall = base.titleSmall.copy(fontFamily = interfaceFont),
+                bodyLarge = base.bodyLarge.copy(fontFamily = interfaceFont),
+                bodyMedium = base.bodyMedium.copy(fontFamily = interfaceFont),
+                bodySmall = base.bodySmall.copy(fontFamily = interfaceFont),
+                labelLarge = base.labelLarge.copy(fontFamily = interfaceFont),
+                labelMedium = base.labelMedium.copy(fontFamily = interfaceFont),
+                labelSmall = base.labelSmall.copy(fontFamily = interfaceFont)
+            )
+        },
         content = content
     )
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <!-- Shared with artwork/leaf-reader.svg. Both sides reflect about x = 54. -->
+    <string name="leaf_veins" translatable="false">M54,28 C45,35 36,45 36,55.5 C36,65.4 42.8,72.7 54,74.6 C65.2,72.7 72,65.4 72,55.5 C72,45 63,35 54,28 Z M54,39.2 V80 M42.1,40 C44.6,44.5 49.8,46.7 54,49.5 C58.2,46.7 63.4,44.5 65.9,40 M37.5,48.5 C40.8,54.3 48.1,56.1 54,60 C59.9,56.1 67.2,54.3 70.5,48.5 M36.3,58 C40.6,63.9 48.6,65.1 54,69.9 C59.4,65.1 67.4,63.9 71.7,58</string>
+</resources>

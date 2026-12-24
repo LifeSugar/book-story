@@ -1,9 +1,14 @@
-# Leaf
+# leaf reader
 
-Leaf 是基于 [Book’s Story v1.8.0](https://github.com/Acclorite/book-story/tree/v1.8.0) 的 Android 阅读器，沿用 [GPL-3.0-only](LICENSE) 授权。安装包名为 `ua.acclorite.book_story.leaf`，可与原版共存。
+<img src="artwork/leaf-reader.svg" alt="leaf reader" width="80">
+
+leaf reader 是基于 [Book’s Story v1.8.0](https://github.com/Acclorite/book-story/tree/v1.8.0) 的 Android 阅读器，沿用 [GPL-3.0-only](LICENSE) 授权。安装包名为 `ua.acclorite.book_story.leaf`，可与原版共存。
 
 - **书柜**　手机书柜默认每排三本，在「设置 → 书柜」可切换原色和灰阶封面。进度条嵌在封面底边。轻点阅读，长按打开快捷菜单。导入、历史、搜索和设置都在顶栏。
-- **阅读**　点按或滑动翻页，动画过程中可以反向。大文件按需读取 TXT 分段和 EPUB 章节。排版菜单内置中文与西文字体。
+- **桌面快捷操作**　长按 leaf reader 图标可继续阅读、搜索书籍、打开跨书生词本或导入书籍。
+- **桌面小组件**　在「设置 → 桌面小组件」预览并添加。生词卡复习本地保存的语境词典，摘句卡可选一本书或随机从书柜取句，书名和作者分行显示。
+- **外观**　在「设置 → 外观」调整主界面字体。列表和书柜共用主界面字体，正文排版独立设置。
+- **阅读**　从封面展开书页，返回时收回书柜。最近四本书在本机缓存位置和页面预览。点按或滑动翻页，动画过程中可以反向。大文件按需读取 TXT 分段和 EPUB 章节。排版菜单内置中文与西文字体。
 - **查词与收藏**　长按选文查看语境释义，横向抽屉避开选区。收藏的完整词条、划线和笔记可离线回看。
 - **阅读助手**　在「设置 → 阅读助手」配置兼容 OpenAI 的 HTTPS 服务、模型、密钥和目标语言。可对选文、本页、本章或更长上下文提问。
 

@@ -29,6 +29,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import ua.acclorite.book_story.R
+import ua.acclorite.book_story.data.paging.ReadingCache
 import ua.acclorite.book_story.core.helpers.coerceAndPreventNaN
 import ua.acclorite.book_story.core.ui.UIText
 import ua.acclorite.book_story.domain.model.reader.ReaderText.Chapter
@@ -46,6 +47,7 @@ import kotlin.math.roundToInt
 
 @HiltViewModel
 class ReaderModel @Inject constructor(
+    val readingCache: ReadingCache,
     private val pageFactory: ua.acclorite.book_story.data.paging.PageSourceFactory,
     private val updateBookUseCase: UpdateBookUseCase,
     private val getTextUseCase: GetTextUseCase,
@@ -64,6 +66,7 @@ class ReaderModel @Inject constructor(
 
     private var paged = true
     private var pageSave: Job? = null
+    private var opening: Job? = null
 
     private fun onPage(pos: PagePosition) {
         viewModelScope.launch {
@@ -79,10 +82,12 @@ class ReaderModel @Inject constructor(
                     )
                 )
             }
+            val committed = _state.value.book
+            readingCache.checkpoint(committed, pos.number, pos.count)
             pageSave?.cancel()
             pageSave = viewModelScope.launch {
                 delay(180)
-                updateBookUseCase(_state.value.book)
+                updateBookUseCase(committed)
                 LibraryScreen.refreshListChannel.trySend(0)
                 HistoryScreen.refreshListChannel.trySend(0)
             }
@@ -343,6 +348,7 @@ class ReaderModel @Inject constructor(
                             )
                         }
 
+                        readingCache.checkpoint(_state.value.book)
                         updateBookUseCase(_state.value.book)
 
                         LibraryScreen.refreshListChannel.trySend(0)
@@ -438,8 +444,10 @@ class ReaderModel @Inject constructor(
 
     fun init(bookId: Int, usePages: Boolean) {
         paged = usePages
-        viewModelScope.launch(Dispatchers.Default) {
-            val book = getBookUseCase(bookId)
+        opening?.cancel()
+        opening = viewModelScope.launch {
+            val book = getBookUseCase(bookId)?.let { readingCache.restore(it) }
+            ensureActive()
 
             if (book == null) {
                 _effects.emit(ReaderEffect.OnNavigateBack)
@@ -459,6 +467,7 @@ class ReaderModel @Inject constructor(
     }
 
     fun clearAsync() {
+        opening?.cancel()
         pageSave?.cancel()
         viewModelScope.launch {
             eventStack.forEach { job ->
@@ -507,6 +516,7 @@ class ReaderModel @Inject constructor(
                 )
             }
 
+            readingCache.checkpoint(_state.value.book)
             updateBookUseCase(_state.value.book)
 
             LibraryScreen.refreshListChannel.trySend(0)

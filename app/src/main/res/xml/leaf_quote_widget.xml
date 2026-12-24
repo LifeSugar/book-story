@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="230dp" android:minHeight="110dp"
+    android:targetCellWidth="4" android:targetCellHeight="2"
+    android:minResizeWidth="168dp" android:minResizeHeight="96dp"
+    android:resizeMode="horizontal|vertical"
+    android:initialLayout="@layout/leaf_quote_preview"
+    android:previewLayout="@layout/leaf_quote_preview"
+    android:previewImage="@drawable/leaf_mark"
+    android:description="@string/widget_quote_description"
+    android:widgetCategory="home_screen"
+    android:updatePeriodMillis="10800000" />

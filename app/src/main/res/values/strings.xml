@@ -6,7 +6,7 @@
 
 <resources>
     <!-- Basic Strings -->
-    <string name="app_name" translatable="false">Leaf · Book\'s Story</string>
+    <string name="app_name" translatable="false">leaf reader</string>
     <string name="default_string">Default</string>
 
     <!-- Screens -->
@@ -130,7 +130,7 @@
     <string name="general_settings">General</string>
     <string name="general_settings_desc">App language</string>
     <string name="appearance_settings">Appearance</string>
-    <string name="appearance_settings_desc">Theme, colors</string>
+    <string name="appearance_settings_desc">Interface font and display mode</string>
     <string name="reader_settings">Reader</string>
     <string name="reader_settings_desc">Font, text</string>
     <string name="browse_settings">Browse</string>

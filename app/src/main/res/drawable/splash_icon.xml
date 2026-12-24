@@ -1,13 +1,10 @@
-<!--
-  ~ Book's Story — free and open-source Material You eBook reader.
-  ~ Copyright (C) 2024-2025 Acclorite
-  ~ SPDX-License-Identifier: GPL-3.0-only
-  -->
-
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:drawable="@drawable/leaf_icon"
-        android:height="80.dp"
-        android:width="80.dp"
-        android:gravity="center" />
-</layer-list>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp" android:height="160dp"
+    android:viewportWidth="160" android:viewportHeight="160">
+    <group android:translateX="26" android:translateY="26">
+        <path android:pathData="@string/leaf_veins" android:strokeColor="#292929"
+            android:strokeWidth="2.85" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

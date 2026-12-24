@@ -16,6 +16,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -52,11 +58,35 @@ class MainActivity : AppCompatActivity() {
     private val settingsModel: SettingsModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen().setKeepOnScreenCondition {
-            !settings.initialized.value || !settingsModel.initialized.value
+        val splash = installSplashScreen()
+        var composed = false
+        splash.setKeepOnScreenCondition {
+            !composed || !settings.initialized.value || !settingsModel.initialized.value
         }
 
         super.onCreate(savedInstanceState)
+
+        // Start the book movement only after the system splash releases the first frame.
+        val coldResume = savedInstanceState == null &&
+            LauncherShortcut.from(intent.action) == LauncherShortcut.RESUME
+        var launchVisible by mutableStateOf(!coldResume)
+        var darkBarIcons = true
+        if (coldResume) {
+            splash.setOnExitAnimationListener { provider ->
+                launchVisible = true
+                provider.view.animate().alpha(0f).setDuration(100L)
+                    .withEndAction {
+                        provider.remove()
+                        // Android reapplies the launch theme when it removes the splash.
+                        window.decorView.post {
+                            WindowCompat.getInsetsController(window, window.decorView).apply {
+                                isAppearanceLightStatusBars = darkBarIcons
+                                isAppearanceLightNavigationBars = darkBarIcons
+                            }
+                        }
+                    }.start()
+            }
+        }
 
         // Bigger Cursor size for Room
         try {
@@ -73,6 +103,7 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             // Initializing Screen Models
+            var pendingShortcut by rememberSaveable { mutableStateOf(LauncherShortcut.from(intent.action)) }
             val libraryModel = hiltViewModel<LibraryModel>()
             val historyModel = hiltViewModel<HistoryModel>()
             val browseModel = hiltViewModel<BrowseModel>()
@@ -85,11 +116,14 @@ class MainActivity : AppCompatActivity() {
                 MainActivityKeyboardManager()
 
                 if (settings.initialized.collectAsStateWithLifecycle().value) {
+                    val dark = settings.darkTheme.value.isDark()
+                    SideEffect { darkBarIcons = !dark }
                     BookStoryTheme(
                         theme = settings.theme.value,
-                        isDark = settings.darkTheme.value.isDark(),
+                        isDark = dark,
                         isPureDark = settings.pureDark.value.isPureDark(this),
-                        themeContrast = settings.themeContrast.value
+                        themeContrast = settings.themeContrast.value,
+                        interfaceFont = settings.interfaceFont.value.font
                     ) {
                         Navigator(
                             initialScreen = if (settings.showStartScreen.value) StartScreen
@@ -115,6 +149,19 @@ class MainActivity : AppCompatActivity() {
                             },
                             backHandlerEnabled = { it != StartScreen }
                         ) { screen ->
+                            SideEffect { composed = true }
+                            if (!launchVisible) {
+                                // Some launchers skip the platform splash on warm launches.
+                                LaunchedEffect(Unit) {
+                                    kotlinx.coroutines.delay(350)
+                                    launchVisible = true
+                                }
+                            }
+                            if (screen == LibraryScreen && launchVisible) {
+                                pendingShortcut?.let { shortcut ->
+                                    OpenShortcut(shortcut, libraryModel) { pendingShortcut = null }
+                                }
+                            }
                             when (screen) {
                                 LibraryScreen, HistoryScreen, BrowseScreen -> {
                                     NavigatorTabs(

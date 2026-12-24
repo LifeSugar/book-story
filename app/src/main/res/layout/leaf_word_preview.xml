@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/leaf_widget_paper" android:orientation="vertical"
+    android:paddingHorizontal="18dp" android:paddingVertical="10dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Aa" android:fontFamily="@font/leaf_tinos" android:textSize="18sp" android:textColor="@color/widget_dim"
+        android:drawableEnd="@drawable/leaf_widget_next" android:gravity="center_vertical"/>
+    <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:text="@string/widget_word_example" android:fontFamily="@font/leaf_tinos" android:gravity="center_vertical"
+        android:textSize="19sp" android:textColor="@color/widget_ink" android:maxLines="2"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1"
+        android:text="@string/widget_word_credit" android:textColor="@color/widget_dim" android:textSize="12sp"/>
+</LinearLayout>

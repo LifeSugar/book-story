@@ -97,7 +97,7 @@
     <string name="filter_tab">过滤</string>
     <string name="general_settings_desc">应用语言</string>
     <string name="appearance_settings">外观</string>
-    <string name="appearance_settings_desc">主题，颜色</string>
+    <string name="appearance_settings_desc">主界面字体、明暗模式</string>
     <string name="font_reader_settings">字体</string>
     <string name="padding_reader_settings">边距</string>
     <string name="misc_reader_settings">杂项</string>

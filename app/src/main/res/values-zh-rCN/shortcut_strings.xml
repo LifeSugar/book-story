@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="shortcut_resume">继续阅读</string>
+    <string name="shortcut_search">搜索书籍</string>
+    <string name="shortcut_words">生词本</string>
+    <string name="shortcut_import">导入书籍</string>
+    <string name="shortcut_no_history">还没有阅读记录，先在书柜中选一本书吧</string>
+</resources>

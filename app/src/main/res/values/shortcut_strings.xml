@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="shortcut_resume">Continue reading</string>
+    <string name="shortcut_search">Search books</string>
+    <string name="shortcut_words">Vocabulary</string>
+    <string name="shortcut_import">Import books</string>
+    <string name="shortcut_no_history">No recent books. Choose a book from your library.</string>
+</resources>

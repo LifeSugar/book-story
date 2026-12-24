@@ -15,6 +15,8 @@ import ua.acclorite.book_story.domain.model.reader.ReaderText
 import ua.acclorite.book_story.presentation.reader.PageSession
 import ua.acclorite.book_story.presentation.reader.PageTarget
 import java.util.UUID
+import ua.acclorite.book_story.widget.CardType
+import ua.acclorite.book_story.widget.WidgetViews
 
 internal val LocalStudy = compositionLocalOf<Study?> { null }
 internal val inks = listOf(Color(0xFF777777), Color(0xFFABABAB), Color(0xFF484848))
@@ -100,12 +102,15 @@ internal fun locate(visible: List<Piece>, selected: String, touch: Pair<Int, Int
     }.filter { it.text.isNotBlank() }
 }
 
+internal fun markStorage(context: Context, path: String) = context.getSharedPreferences(
+    "leaf-marks-" + UUID.nameUUIDFromBytes(path.toByteArray()), Context.MODE_PRIVATE
+)
+
 internal class Study(
     private val context: Context, path: String, val pages: PageSession?,
     val entries: List<ReaderText>, val list: LazyListState
 ) {
-    private val prefs = context.getSharedPreferences("leaf-marks-" +
-        UUID.nameUUIDFromBytes(path.toByteArray()), Context.MODE_PRIVATE)
+    private val prefs = markStorage(context, path)
     var marks by mutableStateOf(prefs.all.values.mapNotNull { runCatching { Mark.parse(it as String) }.getOrNull() }
         .sortedWith(compareBy({ it.pieces.first().section }, { it.pieces.first().start })))
     var shelf by mutableStateOf(false)
@@ -154,11 +159,13 @@ internal class Study(
     }
     fun save(mark: Mark) {
         prefs.edit().putString(mark.id, mark.json()).apply()
+        if (mark.words.isNotEmpty()) WidgetViews.invalidate(context, CardType.WORD)
         marks = (marks.filterNot { it.id == mark.id } + mark)
             .sortedWith(compareBy({ it.pieces.first().section }, { it.pieces.first().start }))
     }
     fun remove(mark: Mark) {
         prefs.edit().remove(mark.id).apply()
+        if (mark.words.isNotEmpty()) WidgetViews.invalidate(context, CardType.WORD)
         marks = marks.filterNot { it.id == mark.id }
     }
     fun decorate(text: AnnotatedString, section: Int, origin: Int): AnnotatedString {

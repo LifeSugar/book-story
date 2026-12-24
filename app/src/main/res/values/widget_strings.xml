@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="widget_word">Vocabulary</string>
+    <string name="widget_quote">Book quotes</string>
+    <string name="widget_word_description">Review your locally saved dictionary entries</string>
+    <string name="widget_quote_description">A random sentence from one book or your shelf</string>
+    <string name="widget_next">Show another</string>
+    <string name="widget_word_example">serendipity</string>
+    <string name="widget_word_credit">n. A fortunate chance discovery</string>
+    <string name="widget_quote_example">行到水穷处，坐看云起时。</string>
+    <string name="widget_quote_credit">终南别业\n王维</string>
+</resources>
