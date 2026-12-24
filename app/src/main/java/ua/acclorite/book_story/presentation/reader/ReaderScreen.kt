@@ -14,6 +14,9 @@ import android.content.pm.ActivityInfo
 import android.os.Parcelable
 import android.view.WindowManager
 import ua.acclorite.book_story.ui.reader.readingColors
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapLatest
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -71,14 +74,25 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
         const val SETTINGS_BOTTOM_SHEET = "settings_bottom_sheet"
     }
 
-    @OptIn(ExperimentalLayoutApi::class)
+    @OptIn(ExperimentalLayoutApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     @Composable
     override fun Content() {
         val screenModel = hiltViewModel<ReaderModel>(key = "reader-$bookId")
         val settingsModel = hiltViewModel<SettingsModel>()
         val settings = LocalSettings.current
 
-        val state = screenModel.state.collectAsStateWithLifecycle()
+        // Each logical turn is saved immediately by the model. The moving sheets draw their
+        // own folios, so publishing every intermediate position to all the menus is wasteful.
+        val display = remember(screenModel) {
+            screenModel.state.mapLatest { next ->
+                val pages = next.pages
+                if (pages != null && pages.curl != null && !next.showMenu && !next.lockMenu &&
+                    !next.isLoading && next.errorMessage == null && next.bottomSheet == null && next.drawer == null
+                ) snapshotFlow { pages.curl == null }.first { it }
+                next
+            }
+        }
+        val state = display.collectAsStateWithLifecycle(initialValue = screenModel.state.value)
         val settingsState = settingsModel.state.collectAsStateWithLifecycle()
 
         val activity = LocalActivity.current
@@ -328,7 +342,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                 }
             }
         }
-        val page = state.value.pages?.position
+        val page = if (state.value.showMenu) state.value.pages?.position else null
         val progress = page?.label ?: remember(bookProgress, chapterProgress) {
             "${bookProgress}${chapterProgress}"
         }

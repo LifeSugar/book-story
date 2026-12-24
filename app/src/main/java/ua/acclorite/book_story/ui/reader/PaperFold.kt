@@ -30,9 +30,12 @@ internal fun AnimatePaperTurn(session: PageSession, turn: PaperTurn) {
         val finish = phase == TurnPhase.COMPLETE
         val end = if (finish) 1f else 0f
         val remaining = abs(end - turn.fraction)
-        val duration = (85 + (if (finish) 191 else 125) * remaining).roundToInt()
+        // Give the eased tail of a flick time to meet the next gesture. This keeps
+        // the cached face live during a burst instead of rebuilding text between swipes.
+        val duration = if (finish) (210 + 31 * remaining).roundToInt()
+            else (70 + 115 * remaining).roundToInt()
         val easing = if (turn.initial == 0f && turn.fraction == 0f)
-            CubicBezierEasing(.21f, .13f, .21f, 1f) else CubicBezierEasing(.18f, .68f, .31f, 1f)
+            CubicBezierEasing(.21f, .13f, .21f, 1f) else CubicBezierEasing(.14f, .78f, .29f, 1f)
         if (remaining > .001f) {
             animate(turn.fraction, end, animationSpec = tween(duration, easing = easing)) { f, _ ->
                 turn.fraction = f

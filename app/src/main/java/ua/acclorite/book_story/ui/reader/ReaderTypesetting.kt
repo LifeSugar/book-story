@@ -6,6 +6,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.floor
+import kotlin.math.roundToInt
 
 private val words = Regex("""\p{L}+""")
 
@@ -80,4 +81,47 @@ private fun TextMeasurer.spaceLines(
     if (expanded.lineCount != natural.lineCount ||
         (1 until natural.lineCount).any { expanded.getLineStart(it) != natural.getLineStart(it) }) return null
     return expanded
+}
+
+/** A display run keeps its book offset even when it starts halfway through a paragraph. */
+internal class PageRun(val layout: TextLayoutResult, val origin: Int, val clipTop: Int)
+
+/**
+ * Keeping every space span in a long paragraph makes Android scan thousands of
+ * unrelated spans for each glyph. Bound the working set to the visible lines.
+ * Verify line breaks against the full paragraph on the typesetting worker.
+ */
+internal fun TextMeasurer.pageRun(
+    full: TextLayoutResult, origin: Int, slice: PageSlice
+): PageRun {
+    val input = full.layoutInput
+    val source = input.text
+    val start = slice.start - origin
+    val end = slice.end - origin
+    if ((start == 0 && end == source.length) || start >= end)
+        return PageRun(full, origin, slice.clipTop)
+
+    val first = full.getLineForOffset(start)
+    val last = full.getLineForOffset(end - 1)
+    fun extract(head: Int, tail: Int): PageRun? {
+        val offset = full.getLineStart(head)
+        val limit = full.getLineEnd(tail)
+        if (offset > start || limit < end) return null
+        val indent = input.style.textIndent
+        val style = if (offset == 0 || source[offset - 1] == '\n' || indent == null) input.style
+            else input.style.copy(textIndent = TextIndent(indent.restLine, indent.restLine))
+        val local = measure(source.subSequence(offset, limit), style, constraints = input.constraints)
+        if (local.lineCount <= last - head) return null
+        for (line in first..last) {
+            val i = line - head
+            if (local.getLineStart(i) + offset != full.getLineStart(line) ||
+                local.getLineEnd(i) + offset != full.getLineEnd(line)) return null
+        }
+        return PageRun(local, origin + offset, local.getLineTop(first - head).roundToInt())
+    }
+    // A following line preserves justification of the last visible line.
+    val tail = minOf(last + 1, full.lineCount - 1)
+    return extract(first, tail)
+        ?: extract(maxOf(0, first - 1), tail)
+        ?: PageRun(full, origin, slice.clipTop)
 }

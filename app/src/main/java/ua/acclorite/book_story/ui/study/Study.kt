@@ -169,7 +169,10 @@ internal class Study(
         if (mark.words.isNotEmpty()) WidgetViews.invalidate(context, CardType.WORD)
         marks = marks.filterNot { it.id == mark.id }
     }
-    fun decorate(text: AnnotatedString, section: Int, origin: Int, paper: Color = Color.White): AnnotatedString {
+    fun decorate(
+        text: AnnotatedString, section: Int, origin: Int, paper: Color = Color.White,
+        paragraph: AnnotatedString? = text, paragraphOrigin: Int = origin
+    ): AnnotatedString {
         val pending = request?.takeIf { it.tool == Tool.WORD }?.focus
         val painted = if (pending != null && marks.none { it.id == pending.id }) marks + pending else marks
         if (painted.isEmpty()) return text
@@ -178,9 +181,11 @@ internal class Study(
             painted.forEach { mark ->
                 if (mark.paged == paged) for (part in mark.pieces) {
                     val start = part.start - origin
-                    if (part.section != section || start < 0 || !text.text.startsWith(part.text, start)) continue
+                    val end = start + part.text.length
+                    if (part.section != section || end <= 0 || start >= text.length ||
+                        paragraph?.text?.startsWith(part.text, part.start - paragraphOrigin) != true) continue
                     addStyle(SpanStyle(background = markOnPaper(paper, mark.color, pending?.id == mark.id),
-                        textDecoration = TextDecoration.Underline), start, start + part.text.length)
+                        textDecoration = TextDecoration.Underline), maxOf(0, start), minOf(text.length, end))
                 }
             }
         }

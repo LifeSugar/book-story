@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collectLatest
+import ua.acclorite.book_story.presentation.reader.LocalPages
 import ua.acclorite.book_story.R
 import ua.acclorite.book_story.data.paging.ReadingCache
 import ua.acclorite.book_story.domain.model.library.Book
@@ -55,14 +57,17 @@ internal fun ReadingPreview(
             fullscreen.value, cutoutPadding.value, paper.toArgb(), ink.toArgb()).hashCode()
     }
     val book = reader.book
-    val ready = book.id == bookId && !reader.isLoading && (reader.pages == null || reader.pages.position != null)
+    val hasPage by remember(reader.pages) {
+        derivedStateOf { reader.pages == null || reader.pages.position != null }
+    }
+    val ready = book.id == bookId && !reader.isLoading && hasPage
     var opened by remember(bookId) { mutableStateOf(false) }
     LaunchedEffect(ready, reader.errorMessage) {
         if (ready || reader.errorMessage != null) opened = true
     }
     // A failed section must expose the retry button even when there is an old preview.
     LaunchedEffect(bookId) { delay(3200); opened = true }
-    val frame = if (ready && reader.pages?.ready != false && !reader.lockMenu)
+    val frame = if (ready && !reader.lockMenu)
         Frame(cache, book, layout, reader.pages != null) else null
     Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalFrame provides frame) { content() }
@@ -99,22 +104,33 @@ internal fun Modifier.captureReadingPage(allowed: Boolean, list: LazyListState):
     if (!frame.paged && (list.isScrollInProgress || list.firstVisibleItemIndex != frame.book.scrollIndex ||
             list.firstVisibleItemScrollOffset != frame.book.scrollOffset)) return this
     var request by remember(frame, study?.marks) { mutableStateOf<CompletableDeferred<Unit>?>(null) }
-    LaunchedEffect(frame, study?.marks) {
-        delay(580) // Skip bitmap capture during a run of rapid turns.
-        try {
-            val drawn = CompletableDeferred<Unit>()
-            request = drawn
-            drawn.await()
-            withFrameNanos { }
-            val bitmap = layer.toImageBitmap().asAndroidBitmap()
-            request = null
-            frame.cache.store(frame.book, frame.layout, bitmap)
-        } catch (cancel: CancellationException) {
-            throw cancel
-        } catch (_: Exception) {
-            // Some software renderers cannot export a layer. The character anchor still works.
-        } finally {
-            request = null
+    val pages = LocalPages.current
+    LaunchedEffect(frame, study?.marks, pages) {
+        // A fold suspends capture without invalidating the whole reader on each pointer event.
+        snapshotFlow {
+            if (pages == null) true else {
+                val anchor = pages.position?.anchor
+                pages.ready && pages.curl == null && anchor != null &&
+                    anchor.index == frame.book.scrollIndex && anchor.offset.inv() == frame.book.scrollOffset
+            }
+        }.collectLatest { idle ->
+            if (!idle) return@collectLatest
+            delay(580) // Skip bitmap capture during a run of rapid turns.
+            try {
+                val drawn = CompletableDeferred<Unit>()
+                request = drawn
+                drawn.await()
+                withFrameNanos { }
+                val bitmap = layer.toImageBitmap().asAndroidBitmap()
+                request = null
+                frame.cache.store(frame.book, frame.layout, bitmap)
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                // Some software renderers cannot export a layer. The character anchor still works.
+            } finally {
+                request = null
+            }
         }
     }
     return drawWithContent {

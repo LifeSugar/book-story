@@ -83,6 +83,31 @@ class DevicePagingTest {
         Log.i("LeafCheck", "reflow pages=" + book.starts.size + "/" + enlarged.starts.size)
     }
 
+    @Test fun longJustifiedParagraphUsesBoundedRunsWithoutDroppingCharacters() = runBlocking<Unit> {
+        val density = Density(3f)
+        val measurer = TextMeasurer(createFontFamilyResolver(context), density, LayoutDirection.Ltr, 0)
+        val source = AnnotatedString(
+            "The boat moved slowly along the river. We watched the lanterns pass under the old bridge. ".repeat(128)
+        )
+        val style = TextStyle(fontSize = 18.sp, lineHeight = 28.sp, textAlign = TextAlign.Justify,
+            textIndent = TextIndent(36.sp), lineBreak = LineBreak.Paragraph)
+        val book = composeSheets(listOf(ReaderText.Text(source)), Metrics(936, 1950, density,
+            style, style, 18, true, true, 1f, null), measurer)
+        assertTrue(book.starts.size > 10)
+        val actual = StringBuilder()
+        for (page in book.breaks.pages) {
+            val slice = page.single()
+            val run = book.runs.getValue(slice)
+            val fragment = run.layout.layoutInput.text.text
+            assertTrue("Whole paragraph measured for a single page", fragment.length < 1800)
+            actual.append(fragment.substring(slice.start - run.origin, slice.end - run.origin))
+            val first = run.layout.getLineForOffset(slice.start - run.origin)
+            assertEquals(slice.start, run.layout.getLineStart(first) + run.origin)
+            assertEquals(run.clipTop.toFloat(), run.layout.getLineTop(first), 1f)
+        }
+        assertEquals(source.text, actual.toString())
+    }
+
     @Test fun largeFileAndReopen() = runBlocking<Unit> {
         val temp = Files.createTempDirectory(context.cacheDir.toPath(), "leaf-check").toFile()
         try {
