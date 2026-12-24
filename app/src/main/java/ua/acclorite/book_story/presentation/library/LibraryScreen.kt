@@ -81,7 +81,8 @@ object LibraryScreen : Screen, Parcelable {
                 screenModel.onEvent(
                     LibraryEvent.OnRefreshList(
                         loading = false,
-                        hideSearch = true
+                        hideSearch = true,
+                        fromPull = true
                     )
                 )
             }

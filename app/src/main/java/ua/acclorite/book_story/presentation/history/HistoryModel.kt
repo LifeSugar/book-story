@@ -109,7 +109,8 @@ class HistoryModel @Inject constructor(
                     refreshJob = viewModelScope.launch(Dispatchers.Default) {
                         _state.update {
                             it.copy(
-                                isRefreshing = true,
+                                // Saving a reading position also syncs this list in the background.
+                                isRefreshing = event.fromPull,
                                 isLoading = event.loading,
                                 showSearch = if (event.hideSearch) false else it.showSearch
                             )
@@ -127,11 +128,9 @@ class HistoryModel @Inject constructor(
                             )
                         }
 
-                        delay(500) // Delay for UI smoothness
-                        _state.update {
-                            it.copy(
-                                isRefreshing = false
-                            )
+                        if (event.fromPull) {
+                            delay(300)
+                            _state.update { it.copy(isRefreshing = false) }
                         }
                     }
                 }

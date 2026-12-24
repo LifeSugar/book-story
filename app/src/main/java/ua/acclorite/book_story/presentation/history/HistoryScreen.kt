@@ -69,7 +69,8 @@ object HistoryScreen : Screen, Parcelable {
                 screenModel.onEvent(
                     HistoryEvent.OnRefreshList(
                         loading = false,
-                        hideSearch = true
+                        hideSearch = true,
+                        fromPull = true
                     )
                 )
             }

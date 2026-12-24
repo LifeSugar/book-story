@@ -14,7 +14,8 @@ import ua.acclorite.book_story.presentation.library.model.SelectableBook
 sealed class LibraryEvent {
     data class OnRefreshList(
         val loading: Boolean,
-        val hideSearch: Boolean
+        val hideSearch: Boolean,
+        val fromPull: Boolean = false
     ) : LibraryEvent()
 
     data class OnSearchVisibility(

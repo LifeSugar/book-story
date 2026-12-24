@@ -13,7 +13,8 @@ import ua.acclorite.book_story.domain.model.history.History
 sealed class HistoryEvent {
     data class OnRefreshList(
         val loading: Boolean,
-        val hideSearch: Boolean
+        val hideSearch: Boolean,
+        val fromPull: Boolean = false
     ) : HistoryEvent()
 
     data class OnSearchVisibility(
