@@ -38,7 +38,8 @@ class Navigator @AssistedInject constructor(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
-        initialValue = initialScreen
+        // Restore the saved destination on the very first frame, before collecting later changes.
+        initialValue = items.value.lastOrNull() ?: initialScreen
     )
 
     val lastEvent = savedStateHandle.getStateFlow("stack_event", StackEvent.DEFAULT)

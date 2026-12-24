@@ -40,6 +40,8 @@
         <!-- Main activity -->
         <activity
             android:name=".presentation.main.MainActivity"
+            android:launchMode="singleTop"
+            android:alwaysRetainTaskState="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|locale|density|uiMode"
             android:exported="true"
             android:theme="@style/Splash"

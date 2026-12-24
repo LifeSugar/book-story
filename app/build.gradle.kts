@@ -32,7 +32,7 @@ android {
         buildConfigField("String", "LEAF_API_BASE", "\"" + base + "\"")
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
+        versionCode = 17
         versionName = "1.8.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -44,7 +44,7 @@ android {
     // Build types configuration
     buildTypes {
         getByName("debug") {
-            versionNameSuffix = "-leaf.10"
+            versionNameSuffix = "-leaf.11"
         }
 
         getByName("release") {

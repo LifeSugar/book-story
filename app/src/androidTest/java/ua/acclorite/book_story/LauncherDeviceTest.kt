@@ -12,8 +12,27 @@ import org.junit.Test
 import ua.acclorite.book_story.presentation.main.LauncherShortcut
 import ua.acclorite.book_story.presentation.main.MainActivity
 import java.io.File
+import android.content.ComponentName
+import android.content.pm.ActivityInfo
+import androidx.lifecycle.SavedStateHandle
+import ua.acclorite.book_story.presentation.library.LibraryScreen
+import ua.acclorite.book_story.presentation.navigator.Navigator
+import ua.acclorite.book_story.presentation.reader.ReaderScreen
 
 class LauncherDeviceTest {
+    @Test fun launcherReusesTopAndRestoresTheSavedScreenImmediately() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val info = context.packageManager.getActivityInfo(ComponentName(context, MainActivity::class.java), 0)
+        assertEquals(ActivityInfo.LAUNCH_SINGLE_TOP, info.launchMode)
+        assertTrue(info.flags and ActivityInfo.FLAG_ALWAYS_RETAIN_TASK_STATE != 0)
+
+        val reader = ReaderScreen(42)
+        val saved = SavedStateHandle(mapOf("items" to arrayListOf(LibraryScreen, reader)))
+        val navigator = Navigator(saved, LibraryScreen)
+        assertEquals(reader, navigator.lastItem.value)
+        assertEquals(listOf(LibraryScreen, reader), navigator.items.value)
+    }
+
     @Test fun launcherPublishesFourExplicitLocalActions() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals("leaf reader", context.getString(R.string.app_name))
