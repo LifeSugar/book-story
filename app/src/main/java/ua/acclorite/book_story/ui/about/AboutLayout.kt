@@ -59,7 +59,7 @@ fun AboutLayout(
                     modifier = Modifier
                         .padding(14.dp)
                         .size(76.dp),
-                    tint = MaterialTheme.colorScheme.secondary
+                    tint = androidx.compose.ui.graphics.Color.Unspecified
                 )
             }
         }

@@ -52,7 +52,7 @@ internal fun ReadingPreview(
             horizontalGesture.value.name, progressBar.value, progressBarPadding.value, progressBarFontSize.value,
             progressBarAlignment.value.name, images.value, imagesCaptions.value, imagesWidth.value,
             imagesColorEffects.value.name, imagesAlignment.value.name, imagesCornersRoundness.value,
-            fullscreen.value, paper.toArgb(), ink.toArgb()).hashCode()
+            fullscreen.value, cutoutPadding.value, paper.toArgb(), ink.toArgb()).hashCode()
     }
     val book = reader.book
     val ready = book.id == bookId && !reader.isLoading && (reader.pages == null || reader.pages.position != null)
@@ -80,8 +80,7 @@ internal fun ReadingPreview(
                     Image(saved.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                 } else Column(horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(36.dp)) {
-                    Image(painterResource(R.drawable.leaf_mark), null, Modifier.size(42.dp),
-                        colorFilter = ColorFilter.tint(ink.copy(alpha = .7f)))
+                    Image(painterResource(R.drawable.leaf_mark), null, Modifier.size(42.dp))
                     Text(book.title.substringBefore(": "), color = ink, textAlign = TextAlign.Center,
                         maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
                 }
@@ -93,15 +92,15 @@ internal fun ReadingPreview(
 /** Record one frame of the reading surface, not the Android window or any overlaid UI. */
 @Composable
 internal fun Modifier.captureReadingPage(allowed: Boolean, list: LazyListState): Modifier {
+    val layer = rememberGraphicsLayer()
     val frame = LocalFrame.current ?: return this
     val study = LocalStudy.current
     if (!allowed || study?.request != null || study?.shelf == true) return this
     if (!frame.paged && (list.isScrollInProgress || list.firstVisibleItemIndex != frame.book.scrollIndex ||
             list.firstVisibleItemScrollOffset != frame.book.scrollOffset)) return this
-    val layer = rememberGraphicsLayer()
     var request by remember(frame, study?.marks) { mutableStateOf<CompletableDeferred<Unit>?>(null) }
     LaunchedEffect(frame, study?.marks) {
-        delay(340) // settled after the page turn, canceled by the next gesture
+        delay(580) // Skip bitmap capture during a run of rapid turns.
         try {
             val drawn = CompletableDeferred<Unit>()
             request = drawn

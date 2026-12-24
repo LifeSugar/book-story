@@ -16,6 +16,12 @@ class UpdateBookUseCase @Inject constructor(
     private val bookRepository: BookRepository
 ) {
 
+    suspend fun position(book: Book) {
+        bookRepository.updatePosition(book).onFailure {
+            logE("Unable to save reading position for book ${book.id}.")
+        }
+    }
+
     suspend operator fun invoke(book: Book) {
         logI("Updating [${book.title}].")
 

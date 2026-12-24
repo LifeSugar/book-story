@@ -6,16 +6,19 @@
 
 package ua.acclorite.book_story.ui.settings
 
-import androidx.compose.foundation.background
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -26,35 +29,27 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ua.acclorite.book_story.ui.common.components.common.StyledText
-import ua.acclorite.book_story.ui.theme.dynamicListItemColor
+import ua.acclorite.book_story.ui.common.components.common.ReliefIcon
 
 @Composable
 fun SettingsLayoutItem(
-    index: Int,
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     title: String,
     description: String,
     onClick: () -> Unit
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .clickable { onClick() }
-            .padding(vertical = 18.dp, horizontal = 24.dp),
+            .clickable(interaction, null, role = Role.Button, onClick = onClick)
+            .padding(vertical = 14.dp, horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.dynamicListItemColor(index))
-                .padding(12.dp)
-                .size(24.dp),
-            tint = MaterialTheme.colorScheme.onSurface
-        )
+        ReliefIcon(ImageVector.vectorResource(icon), null, pressed, diameter = 42.dp, iconSize = 23.dp)
 
         Column {
             StyledText(

@@ -3,8 +3,40 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="160dp" android:height="160dp"
     android:viewportWidth="160" android:viewportHeight="160">
+    <group android:translateX="26" android:translateY="27.84">
+        <path android:pathData="@string/leaf_ginkgo" android:strokeColor="#03000000"
+            android:strokeWidth="4.02" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    </group>
+    <group android:translateX="26" android:translateY="27.73">
+        <path android:pathData="@string/leaf_ginkgo" android:strokeColor="#04000000"
+            android:strokeWidth="3.52" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    </group>
+    <group android:translateX="26" android:translateY="27.62">
+        <path android:pathData="@string/leaf_ginkgo" android:strokeColor="#04000000"
+            android:strokeWidth="3.02" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    </group>
+    <group android:translateX="26" android:translateY="27.5">
+        <path android:pathData="@string/leaf_ginkgo" android:strokeColor="#05000000"
+            android:strokeWidth="2.52" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    </group>
+    <group android:translateX="26" android:translateY="27.36">
+        <path android:pathData="@string/leaf_ginkgo" android:strokeColor="#05000000"
+            android:strokeWidth="2.12" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    </group>
+    <group android:translateX="26" android:translateY="27.2">
+        <path android:pathData="@string/leaf_ginkgo" android:strokeColor="#05000000"
+            android:strokeWidth="1.72" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    </group>
+    <group android:translateX="26" android:translateY="27.04">
+        <path android:pathData="@string/leaf_ginkgo" android:strokeColor="#06000000"
+            android:strokeWidth="1.42" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    </group>
+    <group android:translateX="26" android:translateY="26.88">
+        <path android:pathData="@string/leaf_ginkgo" android:strokeColor="#06000000"
+            android:strokeWidth="1.12" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    </group>
     <group android:translateX="26" android:translateY="26">
-        <path android:pathData="@string/leaf_veins" android:strokeColor="#F3F3F3"
-            android:strokeWidth="2.85" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="@string/leaf_ginkgo" android:strokeColor="#FFFFFFFF" android:fillColor="#FFFFFF"
+            android:strokeWidth="0.42" android:strokeLineJoin="round" android:strokeLineCap="round" />
     </group>
 </vector>

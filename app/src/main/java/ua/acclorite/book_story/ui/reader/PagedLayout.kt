@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package ua.acclorite.book_story.ui.reader
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.text.selection.DisableSelection
@@ -125,125 +122,151 @@ internal fun PagedLayout(
     session: PageSession, modifier: Modifier, body: TextStyle, title: TextStyle,
     gap: Dp, images: Boolean, captions: Boolean, imageWidth: Float, imageAlignment: Alignment,
     corners: Dp, effects: ColorFilter?, highlight: FontWeight?,
-    translate: ((String) -> Unit)?, toggle: () -> Unit, paper: Color = Color.White
+    translate: ((String) -> Unit)?, toggle: () -> Unit, paper: Color = Color.White,
+    margins: PaddingValues = PaddingValues(0.dp), inverse: Boolean = false,
+    deepCurl: Boolean = false, translucent: Boolean = false,
+    footer: (@Composable (PagePosition) -> Unit)? = null
 ) {
     val request = session.target
     val density = LocalDensity.current
-    val measurer = rememberTextMeasurer(cacheSize = 32)
+    // Each paragraph is measured once per typeset section. The three-section cache below
+    // owns those results, so avoid an additional, mutable paragraph cache on this worker.
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val typesetter = remember { Dispatchers.Default.limitedParallelism(1) }
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        if (constraints.maxWidth <= 0 || constraints.maxHeight <= 0) return@BoxWithConstraints
-        val metrics = Metrics(constraints.maxWidth, constraints.maxHeight, density, body, title,
+        val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+        val width = constraints.maxWidth - with(density) {
+            margins.calculateLeftPadding(direction).roundToPx() + margins.calculateRightPadding(direction).roundToPx()
+        }
+        val height = constraints.maxHeight - with(density) {
+            margins.calculateTopPadding().roundToPx() + margins.calculateBottomPadding().roundToPx()
+        }
+        if (width <= 0 || height <= 0) return@BoxWithConstraints
+        val metrics = Metrics(width, height, density, body, title,
             with(density) { gap.roundToPx() }, images, captions, imageWidth, highlight)
-        val cache = remember(session, metrics, measurer) { LinkedHashMap<Int, Sheets>() }
+        val cache = remember(session, metrics, measurer) { mutableStateMapOf<Int, Sheets>() }
         var retry by remember { mutableIntStateOf(0) }
         var failed by remember(session, request, retry) { mutableStateOf(false) }
-        var sheets by remember(session, metrics, measurer, request.section) {
-            mutableStateOf(cache[request.section])
-        }
         LaunchedEffect(session, metrics, measurer, request.section, retry) {
             val section = request.section
-            suspend fun get(i: Int): Sheets {
-                cache.remove(i)?.let { cache[i] = it; return it }
-                val result = composeSheets(session.source.load(i), metrics, measurer)
+            suspend fun load(i: Int) {
+                if (i in cache || i !in session.source.sections.indices) return
+                val entries = session.source.load(i)
+                val result = withContext(typesetter) { composeSheets(entries, metrics, measurer) }
                 ensureActive()
                 cache[i] = result
-                while (cache.size > 3) cache.remove(cache.keys.first())
-                return result
             }
+            cache.keys.retainAll(setOf(section - 1, section, section + 1))
             try {
-                sheets = get(section)
+                load(section)
             } catch (e: Exception) {
                 ensureActive()
                 android.util.Log.e("Leaf", "Section read failed", e)
                 failed = true
                 return@LaunchedEffect
             }
-            // Only warm the next section; never walk through the rest of the book.
-            delay(250)
-            if (section < session.source.sections.lastIndex) {
-                try { get(section + 1) } catch (e: Exception) { ensureActive() }
+            // The two neighbours are enough for a live preview in either direction.
+            delay(420)
+            for (i in listOf(section + 1, section - 1)) {
+                try { load(i) } catch (e: Exception) { ensureActive() }
             }
         }
-        val book = sheets
+        val turn = session.curl
+        val waiting = request.section !in cache
+        // Keep the existing page on screen until the next section is typeset.
+        val current = if (waiting && !failed && turn != null) turn.from else request
+        val book = cache[current.section]
         if (book == null) {
             if (failed) TextButton(onClick = { retry++ }) {
                 Text(stringResource(R.string.error_could_not_get_text) + " ↻", color = body.color)
             } else CircularProgressIndicator(color = body.color)
             return@BoxWithConstraints
         }
-        val page = book.page(request)
+        val page = book.page(current)
         val study = LocalStudy.current
         val pieces = remember(book, page) {
             book.breaks.pages[page].mapNotNull { slice ->
                 val item = book.items[slice.item]
                 val line = item.text?.text ?: return@mapNotNull null
-                Piece(request.section, slice.start,
+                Piece(current.section, slice.start,
                     line.substring(slice.start - item.origin, slice.end - item.origin))
             }
         }
         // Reuse the rendered section's exact offsets, including separators and hidden images.
-        val blocks = remember(book, request.section) {
+        val blocks = remember(book, current.section) {
             book.items.mapNotNull { item ->
-                item.text?.let { Piece(request.section, item.origin, it.text) }
+                item.text?.let { Piece(current.section, item.origin, it.text) }
             }
         }
         SideEffect {
             study?.page = pieces
             study?.sectionBlocks = blocks
         }
-        LaunchedEffect(book, request, page) {
-            session.commit(request, book.starts, page, book.length)
+        LaunchedEffect(book, request, page, waiting) {
+            if (!waiting) session.commit(request, book.starts, page, book.length)
         }
-        val visible = VisiblePage(request.section, page, book)
-        val motion = session.motion
-        // State commits independently of the transition. A new tap or reverse turn
-        // immediately retargets the current animation, with no input lock or queue.
-        key(session, metrics) {
-            AnimatedContent(
-                targetState = visible, modifier = Modifier.fillMaxSize().clipToBounds().semantics {
-                    pageLeft { session.turn(false) }
-                    pageRight { session.turn(true) }
-                },
-                transitionSpec = {
-                    if (motion == 0) EnterTransition.None togetherWith ExitTransition.None
-                    else {
-                        val easing = CubicBezierEasing(.22f, .65f, .23f, 1f)
-                        val enter = slideInHorizontally(tween(218, easing = easing)) { it * motion }
-                        val leave = slideOutHorizontally(tween(218, easing = easing)) { -it * motion }
-                        (enter togetherWith leave).using(null)
-                    }
-                }, label = "Turn page"
-            ) { shown ->
+        val visible = VisiblePage(current.section, page, book)
+        fun lookup(target: PageTarget): VisiblePage? = cache[target.section]?.let {
+            VisiblePage(target.section, it.page(target), it)
+        }
+        val from = turn?.let { lookup(it.from) }
+        val to = turn?.let { lookup(it.to) }
+        val peeling = turn?.forward != inverse
+        val stack = when {
+            from == null || to == null || from == to -> listOf(visible)
+            peeling -> listOf(to, from)
+            else -> listOf(from, to)
+        }
+        if (!waiting && turn != null) AnimatePaperTurn(session, turn)
+        Box(Modifier.fillMaxSize().clipToBounds().semantics {
+            pageLeft { session.turn(inverse) }
+            pageRight { session.turn(!inverse) }
+        }) {
+            // The lower page remains stationary. Only the moving sheet gets a layer.
+            for (shown in stack) key(shown) {
                 val active = shown == visible
+                val sheet = if (stack.size == 2 && shown == stack.last())
+                    Modifier.paperFold(requireNotNull(turn), peeling, paper, deepCurl, translucent)
+                else Modifier
                 val render: @Composable () -> Unit = {
-                    Box(Modifier.fillMaxSize().clipToBounds().background(paper)) {
-                        for (slice in shown.sheets.breaks.pages[shown.index]) {
-                            val item = shown.sheets.items[slice.item]
-                            val position = Modifier.offset { IntOffset(0, slice.y) }.fillMaxWidth()
-                            if (item.image != null) {
-                                Box(position.height(with(density) { slice.height.toDp() }), contentAlignment = imageAlignment) {
-                                    Image(item.image.imageBitmap, null,
-                                        Modifier.fillMaxWidth(imageWidth).fillMaxHeight().clip(RoundedCornerShape(corners)),
-                                        colorFilter = effects, contentScale = ContentScale.Fit)
+                    Box(Modifier.fillMaxSize().then(sheet).background(paper)) {
+                        Box(Modifier.fillMaxSize().padding(margins).clipToBounds()) {
+                            for (slice in shown.sheets.breaks.pages[shown.index]) {
+                                val item = shown.sheets.items[slice.item]
+                                val position = Modifier.offset { IntOffset(0, slice.y) }.fillMaxWidth()
+                                if (item.image != null) {
+                                    Box(position.height(with(density) { slice.height.toDp() }), contentAlignment = imageAlignment) {
+                                        Image(item.image.imageBitmap, null,
+                                            Modifier.fillMaxWidth(imageWidth).fillMaxHeight().clip(RoundedCornerShape(corners)),
+                                            colorFilter = effects, contentScale = ContentScale.Fit)
+                                    }
+                                } else {
+                                    val value = requireNotNull(item.text)
+                                    // Lay out the original paragraph so justification and indentation never restart.
+                                    val window = position.clipToBounds().layout { measurable, constraints ->
+                                        val child = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+                                        layout(child.width, slice.height) { child.place(0, -slice.clipTop) }
+                                    }.clearAndSetSemantics {
+                                        text = value.subSequence(slice.start - item.origin, slice.end - item.origin)
+                                    }
+                                    val modifier = if (active && translate != null && item.paragraph != null)
+                                        window.noRippleClickable(onClick = toggle, onDoubleClick = { translate(item.paragraph) })
+                                    else window
+                                    val marked = study?.decorate(value, shown.section, item.origin, paper) ?: value
+                                    if (active) {
+                                        val anchor = rememberTextAnchor(shown.section, item.origin)
+                                        BasicText(text = marked, style = item.style,
+                                            onTextLayout = { anchor.layout = it },
+                                            modifier = modifier.selectionAnchor(anchor))
+                                    } else {
+                                        // An outgoing page must never intercept the next long press.
+                                        BasicText(text = marked, style = item.style, modifier = modifier)
+                                    }
                                 }
-                            } else {
-                                val value = requireNotNull(item.text)
-                                // Lay out the original paragraph so justification and indentation never restart.
-                                val window = position.clipToBounds().layout { measurable, constraints ->
-                                    val child = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-                                    layout(child.width, slice.height) { child.place(0, -slice.clipTop) }
-                                }.clearAndSetSemantics {
-                                    text = value.subSequence(slice.start - item.origin, slice.end - item.origin)
-                                }
-                                val modifier = if (active && translate != null && item.paragraph != null)
-                                    window.noRippleClickable(onClick = toggle, onDoubleClick = { translate(item.paragraph) })
-                                else window
-                                val anchor = rememberTextAnchor(shown.section, item.origin)
-                                val marked = study?.decorate(value, shown.section, item.origin) ?: value
-                                BasicText(text = marked, style = item.style,
-                                    onTextLayout = { anchor.layout = it },
-                                    modifier = modifier.selectionAnchor(anchor))
                             }
+                        }
+                        if (footer != null) Box(Modifier.align(Alignment.BottomCenter)) {
+                            footer(session.positionAt(shown.section, shown.sheets.starts, shown.index, shown.sheets.length))
                         }
                     }
                 }

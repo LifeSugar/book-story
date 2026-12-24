@@ -15,6 +15,7 @@ import ua.acclorite.book_story.domain.model.reader.ReaderText
 import ua.acclorite.book_story.presentation.reader.PageSession
 import ua.acclorite.book_story.presentation.reader.PageTarget
 import java.util.UUID
+import ua.acclorite.book_story.ui.reader.markOnPaper
 import ua.acclorite.book_story.widget.CardType
 import ua.acclorite.book_story.widget.WidgetViews
 
@@ -168,7 +169,7 @@ internal class Study(
         if (mark.words.isNotEmpty()) WidgetViews.invalidate(context, CardType.WORD)
         marks = marks.filterNot { it.id == mark.id }
     }
-    fun decorate(text: AnnotatedString, section: Int, origin: Int): AnnotatedString {
+    fun decorate(text: AnnotatedString, section: Int, origin: Int, paper: Color = Color.White): AnnotatedString {
         val pending = request?.takeIf { it.tool == Tool.WORD }?.focus
         val painted = if (pending != null && marks.none { it.id == pending.id }) marks + pending else marks
         if (painted.isEmpty()) return text
@@ -178,7 +179,7 @@ internal class Study(
                 if (mark.paged == paged) for (part in mark.pieces) {
                     val start = part.start - origin
                     if (part.section != section || start < 0 || !text.text.startsWith(part.text, start)) continue
-                    addStyle(SpanStyle(background = inks[mark.color].copy(alpha = .29f),
+                    addStyle(SpanStyle(background = markOnPaper(paper, mark.color, pending?.id == mark.id),
                         textDecoration = TextDecoration.Underline), start, start + part.text.length)
                 }
             }

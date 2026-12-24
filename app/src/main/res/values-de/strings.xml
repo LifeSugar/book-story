@@ -349,8 +349,8 @@
     <string name="add_folder">Ordner hinzufügen</string>
     <string name="set_up_scanning">Scannen einrichten</string>
     <string name="scan_browse_settings">Scannen</string>
-    <string name="horizontal_gesture_alpha_anim_option_desc">Aktivieren der Sichtbarkeitsanimation bei Verwendung der horizontalen Geste</string>
-    <string name="horizontal_gesture_pull_anim_option">Zieh-Animation</string>
+    <string name="horizontal_gesture_alpha_anim_option_desc">Beim Umblättern die Schrift auf der Rückseite stärker durchscheinen lassen</string>
+    <string name="horizontal_gesture_pull_anim_option">Stärkere Wölbung</string>
     <string name="crash_title">Huch! Die App ist abgestürzt.</string>
     <string name="crash_description">Bitte melde diese Absturzmeldung auf die für dich am besten geeignete Weise.</string>
     <string name="remove_content_desc">Entfernen</string>
@@ -360,8 +360,8 @@
     <string name="display_settings">Anzeie</string>
     <string name="browse_scan_option_note">Diese Ordner werden zum Scannen und Abrufen von Dateien in der Suchfunktion verwendet. Wenn du einen Ordner entfernst werden die eigentlichen Dateien oder Bücher nicht aus der Bibliothek gelöscht. Um den Zugriff zu widerrufen, klicke auf die entsprechende Schaltfläche.</string>
     <string name="support_development_option">Development unterstützen</string>
-    <string name="horizontal_gesture_pull_anim_option_desc">Zieh-Animation bei Verwendung der horizontalen Geste aktivieren</string>
-    <string name="horizontal_gesture_alpha_anim_option">Sichtbarkeitsanimation</string>
+    <string name="horizontal_gesture_pull_anim_option_desc">Beim Umblättern die Ecke höher anheben und das Blatt stärker wölben</string>
+    <string name="horizontal_gesture_alpha_anim_option">Durchscheinendes Papier</string>
     <string name="remove_category">Kategorie entfernen?</string>
     <string name="remove_category_description">Dadurch wird diese Kategorie aus der Bibliothek entfernt, es werden jedoch keine Bücher gelöscht.</string>
     <string name="error_field_empty">Dieses Feld darf nicht leer bleiben.</string>

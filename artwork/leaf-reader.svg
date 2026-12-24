@@ -1,19 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="512" height="512" viewBox="18 18 72 72" role="img" aria-labelledby="name">
-  <title id="name">leaf reader</title>
+  <title id="name">leaf reader · Ginkgo</title>
   <defs>
-    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="54" y1="0" x2="54" y2="108">
-      <stop stop-color="#fff"/><stop offset=".5" stop-color="#ededed"/><stop offset="1" stop-color="#d8d8d8"/>
+    <linearGradient id="porcelain" gradientUnits="userSpaceOnUse" x1="54" y1="0" x2="54" y2="108">
+      <stop stop-color="#f9f9f9"/><stop offset=".5" stop-color="#e7e7e7"/><stop offset="1" stop-color="#d6d6d6"/>
     </linearGradient>
-    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="54" y1="27" x2="54" y2="81">
-      <stop stop-color="#404040"/><stop offset="1" stop-color="#181818"/>
-    </linearGradient>
-    <path id="leaf" d="M54,28 C45,35 36,45 36,55.5 C36,65.4 42.8,72.7 54,74.6 C65.2,72.7 72,65.4 72,55.5 C72,45 63,35 54,28 Z M54,39.2 V80 M42.1,40 C44.6,44.5 49.8,46.7 54,49.5 C58.2,46.7 63.4,44.5 65.9,40 M37.5,48.5 C40.8,54.3 48.1,56.1 54,60 C59.9,56.1 67.2,54.3 70.5,48.5 M36.3,58 C40.6,63.9 48.6,65.1 54,69.9 C59.4,65.1 67.4,63.9 71.7,58"/>
+    <path id="ginkgo" d="M54,73.635 C53.2,73.635 52.721,73.025 52.779,72.282 L53.125,66.573 C53.431,58.372 44.183,56.244 34.2,51.888 C32.731,51.244 32.27,50.205 32.93,48.703 C34.398,45.28 36.287,42.442 38.886,40.412 Q39.744,39.744 41.311,40.14 Q41.856,38.622 43.325,38.02 C45.041,37.244 47.367,36.626 49.479,36.502 C50.89,36.419 51.418,37.079 51.806,38.342 L53.538,44.199 Q54,45.775 54.462,44.199 L56.194,38.342 C56.582,37.079 57.11,36.419 58.521,36.502 C60.633,36.626 62.959,37.244 64.675,38.02 Q66.144,38.622 66.688,40.14 Q68.256,39.744 69.114,40.412 C71.713,42.442 73.602,45.28 75.071,48.703 C75.731,50.205 75.269,51.244 73.8,51.888 C63.818,56.244 54.569,58.372 54.875,66.573 L55.221,72.282 C55.279,73.025 54.8,73.635 54,73.635 Z"/>
   </defs>
-  <rect x="18" y="18" width="72" height="72" rx="17" fill="url(#paper)"/>
-  <g fill="none" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round">
-    <use xlink:href="#leaf" y=".95" stroke="#fff"/>
-    <use xlink:href="#leaf" y="-.55" stroke="#000" stroke-opacity=".208"/>
-    <use xlink:href="#leaf" stroke="url(#ink)"/>
+  <rect x="18" y="18" width="72" height="72" rx="17" fill="url(#porcelain)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#ginkgo" y="2.5" stroke="#000000" stroke-width="7.02" opacity="0.004"/>
+    <use xlink:href="#ginkgo" y="2.39" stroke="#000000" stroke-width="6.52" opacity="0.004"/>
+    <use xlink:href="#ginkgo" y="2.28" stroke="#000000" stroke-width="6.02" opacity="0.008"/>
+    <use xlink:href="#ginkgo" y="2.17" stroke="#000000" stroke-width="5.52" opacity="0.008"/>
+    <use xlink:href="#ginkgo" y="2.06" stroke="#000000" stroke-width="5.02" opacity="0.008"/>
+    <use xlink:href="#ginkgo" y="1.95" stroke="#000000" stroke-width="4.52" opacity="0.012"/>
+    <use xlink:href="#ginkgo" y="1.84" stroke="#000000" stroke-width="4.02" opacity="0.012"/>
+    <use xlink:href="#ginkgo" y="1.73" stroke="#000000" stroke-width="3.52" opacity="0.016"/>
+    <use xlink:href="#ginkgo" y="1.62" stroke="#000000" stroke-width="3.02" opacity="0.016"/>
+    <use xlink:href="#ginkgo" y="1.5" stroke="#000000" stroke-width="2.52" opacity="0.02"/>
+    <use xlink:href="#ginkgo" y="1.36" stroke="#000000" stroke-width="2.12" opacity="0.02"/>
+    <use xlink:href="#ginkgo" y="1.2" stroke="#000000" stroke-width="1.72" opacity="0.02"/>
+    <use xlink:href="#ginkgo" y="1.04" stroke="#000000" stroke-width="1.42" opacity="0.024"/>
+    <use xlink:href="#ginkgo" y="0.88" stroke="#000000" stroke-width="1.12" opacity="0.024"/>
+    <use xlink:href="#ginkgo" y="0.68" stroke="#000000" stroke-width="0.87" opacity="0.024"/>
+    <use xlink:href="#ginkgo" y="0.51" stroke="#000000" stroke-width="0.67" opacity="0.02"/>
+    <use xlink:href="#ginkgo" y="0.32" stroke="#000000" stroke-width="0.53" opacity="0.016"/>
+    <use xlink:href="#ginkgo" y="-1.32" stroke="#FFFFFF" stroke-width="2.52" opacity="0.031"/>
+    <use xlink:href="#ginkgo" y="-1.12" stroke="#FFFFFF" stroke-width="2.12" opacity="0.051"/>
+    <use xlink:href="#ginkgo" y="-0.92" stroke="#FFFFFF" stroke-width="1.77" opacity="0.067"/>
+    <use xlink:href="#ginkgo" y="-0.72" stroke="#FFFFFF" stroke-width="1.36" opacity="0.09"/>
+    <use xlink:href="#ginkgo" y="-0.52" stroke="#FFFFFF" stroke-width="1.05" opacity="0.106"/>
+    <use xlink:href="#ginkgo" y="-0.36" stroke="#FFFFFF" stroke-width="0.72" opacity="0.141"/>
+    <use xlink:href="#ginkgo" y="0" stroke="#FFFFFF" stroke-width="0.42" fill="#FFFFFF" opacity="1"/>
   </g>
 </svg>

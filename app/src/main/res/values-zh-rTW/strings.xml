@@ -1,3 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="leaf_follow_reader_theme">書頁跟隨應用程式明暗</string>
+    <string name="leaf_follow_reader_theme_desc">隨介面切換淺色、深色或純黑紙張。關閉後可手動選擇閱讀配色。</string>
 </resources>

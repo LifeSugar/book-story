@@ -51,18 +51,18 @@ class HistoryModel @Inject constructor(
     private val _effects = MutableSharedFlow<HistoryEffect>()
     val effects = _effects.asSharedFlow()
 
-    init {
-        onEvent(
-            HistoryEvent.OnRefreshList(
-                loading = true,
-                hideSearch = true
-            )
-        )
+    // Keep the recording channel active, but load the full history only while it is visible.
+    private var visible = false
+    fun setVisible(show: Boolean) {
+        visible = show
+        if (show) onEvent(HistoryEvent.OnRefreshList(loading = _state.value.isLoading, hideSearch = false))
+    }
 
-        /* Observe channel - - - - - - - - - - - */
+    init {
         viewModelScope.launch {
             HistoryScreen.refreshListChannel.receiveAsFlow().collectLatest { delay ->
                 delay(delay)
+                if (!visible) return@collectLatest
 
                 onEvent(
                     HistoryEvent.OnRefreshList(
@@ -86,7 +86,7 @@ class HistoryModel @Inject constructor(
 
                 delay(500)
 
-                onEvent(
+                if (visible) onEvent(
                     HistoryEvent.OnRefreshList(
                         loading = false,
                         hideSearch = false

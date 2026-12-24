@@ -29,7 +29,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import ua.acclorite.book_story.R
 import ua.acclorite.book_story.data.settings.SettingsManager
-import ua.acclorite.book_story.presentation.browse.BrowseModel
 import ua.acclorite.book_story.presentation.browse.BrowseScreen
 import ua.acclorite.book_story.presentation.history.HistoryModel
 import ua.acclorite.book_story.presentation.history.HistoryScreen
@@ -106,7 +105,6 @@ class MainActivity : AppCompatActivity() {
             var pendingShortcut by rememberSaveable { mutableStateOf(LauncherShortcut.from(intent.action)) }
             val libraryModel = hiltViewModel<LibraryModel>()
             val historyModel = hiltViewModel<HistoryModel>()
-            val browseModel = hiltViewModel<BrowseModel>()
 
             SettingsEffects(
                 effects = settingsModel.effects

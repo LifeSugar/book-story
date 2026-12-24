@@ -11,19 +11,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import android.content.Intent
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.ui.platform.LocalContext
 import ua.acclorite.book_story.widget.WidgetActivity
-import androidx.compose.material.icons.outlined.CollectionsBookmark
-import androidx.compose.material.icons.outlined.DisplaySettings
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.LocalLibrary
-import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.material.icons.outlined.AutoAwesome
 import ua.acclorite.book_story.ui.study.AssistantSettings
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -52,8 +44,7 @@ fun SettingsLayout(
     ) {
         item {
             SettingsLayoutItem(
-                index = 0,
-                icon = Icons.Outlined.DisplaySettings,
+                icon = R.drawable.leaf_settings_general,
                 title = stringResource(id = R.string.general_settings),
                 description = stringResource(id = R.string.general_settings_desc)
             ) {
@@ -63,8 +54,7 @@ fun SettingsLayout(
 
         item {
             SettingsLayoutItem(
-                index = 1,
-                icon = Icons.Outlined.Palette,
+                icon = R.drawable.leaf_settings_appearance,
                 title = stringResource(id = R.string.appearance_settings),
                 description = stringResource(id = R.string.appearance_settings_desc)
             ) {
@@ -74,8 +64,7 @@ fun SettingsLayout(
 
         item {
             SettingsLayoutItem(
-                index = 2,
-                icon = Icons.Outlined.LocalLibrary,
+                icon = R.drawable.leaf_settings_reader,
                 title = stringResource(id = R.string.reader_settings),
                 description = stringResource(id = R.string.reader_settings_desc)
             ) {
@@ -85,8 +74,7 @@ fun SettingsLayout(
 
         item {
             SettingsLayoutItem(
-                index = 1,
-                icon = Icons.Outlined.AutoAwesome,
+                icon = R.drawable.leaf_settings_assistant,
                 title = "阅读助手",
                 description = "API、模型、查词和翻译语言"
             ) { showAssistant.value = true }
@@ -94,8 +82,7 @@ fun SettingsLayout(
 
         item {
             SettingsLayoutItem(
-                index = 3,
-                icon = Icons.Outlined.CollectionsBookmark,
+                icon = R.drawable.leaf_settings_library,
                 title = stringResource(id = R.string.library_settings),
                 description = stringResource(id = R.string.library_settings_desc)
             ) {
@@ -106,8 +93,7 @@ fun SettingsLayout(
         item {
             val context = LocalContext.current
             SettingsLayoutItem(
-                index = 5,
-                icon = Icons.Outlined.Widgets,
+                icon = R.drawable.leaf_settings_widgets,
                 title = "桌面小组件",
                 description = "随机生词、书中摘句"
             ) {
@@ -117,8 +103,7 @@ fun SettingsLayout(
 
         item {
             SettingsLayoutItem(
-                index = 4,
-                icon = Icons.Outlined.Explore,
+                icon = R.drawable.leaf_settings_browse,
                 title = stringResource(id = R.string.browse_settings),
                 description = stringResource(id = R.string.browse_settings_desc)
             ) {

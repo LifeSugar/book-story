@@ -20,41 +20,26 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.launch
-import ua.acclorite.book_story.R
+import ua.acclorite.book_story.ui.common.components.common.ReliefIcon
 import ua.acclorite.book_story.domain.model.library.Category
 import ua.acclorite.book_story.presentation.library.model.SelectableBook
 
 @Composable
 internal fun CabinetName() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(painterResource(R.drawable.leaf_mark), null, Modifier.size(30.dp))
-        Spacer(Modifier.width(8.dp))
-        Text("书柜", fontSize = 23.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.sp, maxLines = 1)
-    }
+    Text("书柜", Modifier.padding(start = 4.dp), fontSize = 23.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.sp, maxLines = 1)
 }
 
 @Composable
 internal fun ShelfButton(image: ImageVector, label: String, click: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val base = MaterialTheme.colorScheme.surface
-    val dark = base.luminance() < .5f
     Box(Modifier.size(46.dp).clickable(source, null, role = Role.Button, onClick = click),
         contentAlignment = Alignment.Center) {
-        Box(Modifier.size(35.dp).drawBehind {
-            val r = size.width * .5f
-            val d = if (pressed) -1.dp.toPx() else 1.dp.toPx()
-            drawCircle(Color.White.copy(if (dark) .08f else .85f), r, center - Offset(d, d))
-            drawCircle(Color.Black.copy(if (dark) .42f else .095f), r, center + Offset(d, d))
-            drawCircle(base, r)
-        }, contentAlignment = Alignment.Center) {
-            Icon(image, label, Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onSurface)
-        }
+        ReliefIcon(image, label, pressed)
     }
 }
 

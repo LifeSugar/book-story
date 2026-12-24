@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import ua.acclorite.book_story.R
+import ua.acclorite.book_story.ui.common.components.settings.SwitchWithTitle
+import ua.acclorite.book_story.ui.common.helpers.LocalSettings
 import ua.acclorite.book_story.ui.settings.appearance.colors.components.ColorPresetOption
 import ua.acclorite.book_story.ui.settings.appearance.colors.components.FastColorPresetChangeOption
 import ua.acclorite.book_story.ui.settings.components.SettingsSubcategory
@@ -32,13 +34,19 @@ fun LazyListScope.ColorsSubcategory(
         showDivider = showDivider
     ) {
         item {
-            ColorPresetOption(
-                backgroundColor = backgroundColor.invoke()
+            val follow = LocalSettings.current.readerFollowsTheme
+            SwitchWithTitle(
+                selected = follow.value,
+                title = stringResource(R.string.leaf_follow_reader_theme),
+                description = stringResource(R.string.leaf_follow_reader_theme_desc),
+                onClick = { follow.update(!follow.lastValue) }
             )
         }
-
         item {
-            FastColorPresetChangeOption()
+            if (!LocalSettings.current.readerFollowsTheme.value) ColorPresetOption(backgroundColor())
+        }
+        item {
+            if (!LocalSettings.current.readerFollowsTheme.value) FastColorPresetChangeOption()
         }
     }
 }

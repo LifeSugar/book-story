@@ -88,6 +88,9 @@ class SettingsManager @Inject constructor(
         key = stringPreferencesKey("dark_theme"), default = DarkTheme.FOLLOW_SYSTEM,
         serialize = { it.name }, deserialize = { DarkTheme.valueOf(it) }
     )
+    val readerFollowsTheme = setting<Boolean, Boolean>(
+        key = booleanPreferencesKey("reader_follows_theme"), default = true
+    )
     val pureDark = setting<PureDark, String>(
         key = stringPreferencesKey("pure_dark"), default = PureDark.OFF,
         serialize = { it.name }, deserialize = { PureDark.valueOf(it) }

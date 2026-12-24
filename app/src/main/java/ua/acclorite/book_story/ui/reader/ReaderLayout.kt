@@ -7,6 +7,13 @@
 package ua.acclorite.book_story.ui.reader
 
 import android.os.Build
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.style.LineBreak
@@ -112,6 +119,7 @@ fun ReaderLayout(
         menuVisibility(ReaderEvent.OnMenuVisibility(show = !showMenu, saveCheckpoint = true))
     }
     SelectionContainer(
+        selectionColors = androidx.compose.runtime.remember(backgroundColor) { paperSelection(backgroundColor) },
         onCopyRequested = {
             if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
                 activity.getString(R.string.copied)
@@ -151,7 +159,7 @@ fun ReaderLayout(
         Column(
             Modifier
                 .fillMaxSize()
-                .captureReadingPage(!isLoading && !showMenu && toolbarHidden, listState)
+                .captureReadingPage(!isLoading && !showMenu && toolbarHidden && pages?.curl == null, listState)
                 .background(backgroundColor)
                 .then(
                     if (!isLoading && toolbarHidden) {
@@ -170,19 +178,18 @@ fun ReaderLayout(
                                     x in 0.30f..0.60f || down.position.y < size.height * 0.12f
                                 ) toggleMenu.value()
                                 else if (pages != null) pages.turn(
-                                    (x > 0.60f) != (horizontalGesture == ReaderHorizontalGesture.INVERSE)
+                                    (x > 0.60f) != (horizontalGesture == ReaderHorizontalGesture.INVERSE),
+                                    down.position.y / size.height.coerceAtLeast(1)
                                 )
                             }
                         }
                     } else Modifier
                 )
-                .padding(contentPadding)
-                .padding(vertical = verticalPadding)
+                .then(if (pages == null) Modifier.padding(contentPadding).padding(vertical = verticalPadding)
+                    else Modifier)
                 .readerHorizontalGesture(
                     horizontalGesture = horizontalGesture,
                     horizontalGestureSensitivity = horizontalGestureSensitivity,
-                    horizontalGestureAlphaAnim = horizontalGestureAlphaAnim,
-                    horizontalGesturePullAnim = horizontalGesturePullAnim,
                     isLoading = isLoading
                 )
         ) {
@@ -194,10 +201,36 @@ fun ReaderLayout(
                     fontStyle = fontStyle, letterSpacing = letterSpacing, fontSize = fontSize,
                     lineHeight = lineHeight, color = fontColor, lineBreak = LineBreak.Paragraph
                 )
+                // Insets protect the print and folio. The paper itself reaches every screen edge.
+                val direction = LocalLayoutDirection.current
+                val footerHeight = if (progressBar) with(LocalDensity.current) {
+                    maxOf(24f, progressBarFontSize.value * 1.5f).sp.toDp() + progressBarPadding * 2
+                } else 0.dp
+                val bottom = contentPadding.calculateBottomPadding() + verticalPadding
+                val start = contentPadding.calculateStartPadding(direction)
+                val end = contentPadding.calculateEndPadding(direction)
                 PagedLayout(
                     session = pages, paper = backgroundColor,
-                    modifier = Modifier.weight(1f).fillMaxSize()
-                        .padding(horizontal = sidePadding, vertical = 12.dp),
+                    modifier = Modifier.weight(1f).fillMaxSize(),
+                    margins = PaddingValues(
+                        start = start + sidePadding, end = end + sidePadding,
+                        top = contentPadding.calculateTopPadding() + verticalPadding + 12.dp,
+                        bottom = bottom + footerHeight + 12.dp
+                    ),
+                    footer = if (!progressBar) null else { position ->
+                        Box(Modifier.padding(start = start, end = end, bottom = bottom).height(footerHeight),
+                            contentAlignment = Alignment.Center) {
+                            ReaderProgressBar(
+                                chapterTitle = pages.source.sections[position.anchor.index].title,
+                                progress = position.label, progressBarPadding = progressBarPadding,
+                                progressBarAlignment = progressBarAlignment,
+                                progressBarFontSize = progressBarFontSize,
+                                fontColor = fontColor, sidePadding = sidePadding
+                            )
+                        }
+                    },
+                    inverse = horizontalGesture == ReaderHorizontalGesture.INVERSE,
+                    deepCurl = horizontalGesturePullAnim, translucent = horizontalGestureAlphaAnim,
                     body = body,
                     title = body.copy(
                         textIndent = null, fontSize = fontSize * 1.35f,
@@ -246,7 +279,7 @@ fun ReaderLayout(
                             ) {
                                 val study = ua.acclorite.book_story.ui.study.LocalStudy.current
                                 val marked = if (entry is ReaderText.Text && study != null)
-                                    ReaderText.Text(study.decorate(entry.line, index, 0)) else entry
+                                    ReaderText.Text(study.decorate(entry.line, index, 0, backgroundColor)) else entry
                                 ReaderLayoutText(
                                     index = index,
                                     showMenu = showMenu,
@@ -280,8 +313,8 @@ fun ReaderLayout(
                 }
             }
 
-            AnimatedVisibility(
-                visible = (pages != null || !showMenu) && progressBar,
+            if (pages == null) AnimatedVisibility(
+                visible = !showMenu && progressBar,
                 enter = slideInVertically { it } + expandVertically(),
                 exit = slideOutVertically { it } + shrinkVertically()
             ) {

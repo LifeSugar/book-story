@@ -361,9 +361,9 @@
     <string name="purple_gray_theme">Ceres</string>
     <string name="yellow2_theme">Makemake</string>
     <string name="horizontal_gesture_scroll_option">Fracción de la barra de desplazamiento</string>
-    <string name="horizontal_gesture_alpha_anim_option">Visibilidad de animaciones</string>
-    <string name="horizontal_gesture_alpha_anim_option_desc">Activar animación de visibilidad al usar el gesto horizontal</string>
-    <string name="horizontal_gesture_pull_anim_option_desc">Activar animación de arrastrar al usar el gesto horizontal</string>
+    <string name="horizontal_gesture_alpha_anim_option">Papel translúcido</string>
+    <string name="horizontal_gesture_alpha_anim_option_desc">Dejar que se vea mejor el texto a través del papel al pasar la página</string>
+    <string name="horizontal_gesture_pull_anim_option_desc">Elevar más la esquina y curvar más la hoja al pasar la página</string>
     <string name="images_corners_roundness_option">Esquinas redondeadas</string>
     <string name="progress_count_option">Conteo de progreso</string>
     <string name="horizontal_gesture_inverse">Encendido (inverso)</string>
@@ -381,7 +381,7 @@
     <string name="collapse_content_desc">Colapsar</string>
     <string name="note_content_desc">Nota</string>
     <string name="library_settings_desc">Categorías, vista, pestañas</string>
-    <string name="horizontal_gesture_pull_anim_option">Animación de arrastre</string>
+    <string name="horizontal_gesture_pull_anim_option">Curvatura más pronunciada</string>
     <string name="progress_bar_option_desc">Mostrar barra de progreso abajo</string>
     <string name="show_category_tabs_option">Mostrar pestañas de categorías</string>
     <string name="always_show_default_tab_option">Siempre mostrar pestaña predeterminada</string>

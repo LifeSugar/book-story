@@ -54,8 +54,10 @@ object HistoryScreen : Screen, Parcelable {
             initialFirstVisibleItemIndex = initialIndex,
             initialFirstVisibleItemScrollOffset = initialOffset
         )
-        DisposableEffect(Unit) {
+        DisposableEffect(screenModel) {
+            screenModel.setVisible(true)
             onDispose {
+                screenModel.setVisible(false)
                 initialIndex = listState.firstVisibleItemIndex
                 initialOffset = listState.firstVisibleItemScrollOffset
             }

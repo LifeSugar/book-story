@@ -23,6 +23,7 @@ class ReadingCache @Inject constructor(@ApplicationContext context: Context) {
     private val folder = File(context.cacheDir, "leaf-pages/resume")
     private val io = Dispatchers.IO.limitedParallelism(1)
     private val writer = CoroutineScope(SupervisorJob() + io)
+    private var lastPrunedId: Int? = null // accessed only on io
 
     private fun file(id: Int, extension: String) = AtomicFile(File(folder, "$id.$extension"))
     private fun identity(book: Book) = UUID.nameUUIDFromBytes(book.filePath.toByteArray()).toString()
@@ -57,6 +58,8 @@ class ReadingCache @Inject constructor(@ApplicationContext context: Context) {
                     it.writeInt(page)
                     it.writeInt(count)
                 }
+                if (lastPrunedId == book.id) return@launch
+                lastPrunedId = book.id
                 folder.listFiles().orEmpty().filter { it.extension == "position" && it != target.baseFile }
                     .sortedByDescending { it.lastModified() }.drop(3)
                     .forEach { it.nameWithoutExtension.toIntOrNull()?.let(::removeFiles) }
@@ -113,6 +116,7 @@ class ReadingCache @Inject constructor(@ApplicationContext context: Context) {
     }
 
     private fun removeFiles(id: Int) {
+        if (lastPrunedId == id) lastPrunedId = null
         file(id, "position").delete()
         file(id, "page").delete()
     }

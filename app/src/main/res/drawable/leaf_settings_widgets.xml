@@ -1,0 +1,9 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:strokeColor="#FF222222" android:strokeWidth="1.65"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M5,3.75 H8.75 Q10.25,3.75 10.25,5.25 V8.75 Q10.25,10.25 8.75,10.25 H5 Q3.75,10.25 3.75,8.75 V5.25 Q3.75,3.75 5,3.75 Z M5,13.75 H8.75 Q10.25,13.75 10.25,15.25 V18.75 Q10.25,20.25 8.75,20.25 H5 Q3.75,20.25 3.75,18.75 V15.25 Q3.75,13.75 5,13.75 Z M15.25,13.75 H18.75 Q20.25,13.75 20.25,15.25 V18.75 Q20.25,20.25 18.75,20.25 H15.25 Q13.75,20.25 13.75,18.75 V15.25 Q13.75,13.75 15.25,13.75 Z M17,3.75 V10.25 M13.75,7 H20.25" />
+</vector>

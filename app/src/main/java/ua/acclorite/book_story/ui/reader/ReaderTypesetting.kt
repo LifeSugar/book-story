@@ -7,12 +7,14 @@ import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.floor
 
+private val words = Regex("""\p{L}+""")
+
 internal fun AnnotatedString.readingEmphasis(weight: FontWeight?): AnnotatedString {
     if (weight == null) return this
     // Keep all whitespace and the original character offsets for selection.
     return buildAnnotatedString {
         append(this@readingEmphasis)
-        Regex("""\p{L}+""").findAll(this@readingEmphasis.text).forEach { word ->
+        words.findAll(this@readingEmphasis.text).forEach { word ->
             addStyle(SpanStyle(fontWeight = weight), word.range.first,
                 word.range.first + (word.value.length + 1) / 2)
         }
@@ -52,18 +54,23 @@ private fun TextMeasurer.spaceLines(
             continue
         val remaining = width - natural.getHorizontalPosition(end, usePrimaryDirection = true)
         if (kotlin.math.abs(remaining) < .1f) continue
-        val spaces = (start until end).filter { text[it] == ' ' }
-        if (spaces.isEmpty()) continue
-        val gap = floor(remaining / spaces.size)
+        var firstSpace = -1
+        var spaces = 0
+        for (i in start until end) if (text[i] == ' ') {
+            if (spaces == 0) firstSpace = i
+            spaces++
+        }
+        if (spaces == 0) continue
+        val gap = floor(remaining / spaces)
         if (gap == 0f) continue
-        val spaceWidth = natural.getBoundingBox(spaces.first()).width
+        val spaceWidth = natural.getBoundingBox(firstSpace).width
         if (spaceWidth < 1f) continue
         // Paragraph breaking can also fit a line by tightening its spaces.
         // Allow a pixel of rounding in the direction that keeps the line inside the page.
         val divisor = if (gap > 0) spaceWidth + 1f else spaceWidth
         val scale = (1f + gap / divisor).coerceAtLeast(.1f)
         val stretch = SpanStyle(textGeometricTransform = TextGeometricTransform(scaleX = scale))
-        for (i in spaces) out.addStyle(stretch, i, i + 1)
+        for (i in firstSpace until end) if (text[i] == ' ') out.addStyle(stretch, i, i + 1)
         changed = true
     }
     if (!changed) return natural

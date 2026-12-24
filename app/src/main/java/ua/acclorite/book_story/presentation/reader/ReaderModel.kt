@@ -37,7 +37,6 @@ import ua.acclorite.book_story.domain.use_case.book.GetBookUseCase
 import ua.acclorite.book_story.domain.use_case.book.GetChapterProgressUseCase
 import ua.acclorite.book_story.domain.use_case.book.GetTextUseCase
 import ua.acclorite.book_story.domain.use_case.book.UpdateBookUseCase
-import ua.acclorite.book_story.domain.use_case.history.GetHistoryForBookUseCase
 import ua.acclorite.book_story.presentation.history.HistoryScreen
 import ua.acclorite.book_story.presentation.library.LibraryScreen
 import ua.acclorite.book_story.presentation.reader.model.Checkpoint
@@ -52,7 +51,6 @@ class ReaderModel @Inject constructor(
     private val updateBookUseCase: UpdateBookUseCase,
     private val getTextUseCase: GetTextUseCase,
     private val getBookUseCase: GetBookUseCase,
-    private val getHistoryForBookUseCase: GetHistoryForBookUseCase,
     private val getChapterProgressUseCase: GetChapterProgressUseCase
 ) : ViewModel() {
 
@@ -86,10 +84,9 @@ class ReaderModel @Inject constructor(
             readingCache.checkpoint(committed, pos.number, pos.count)
             pageSave?.cancel()
             pageSave = viewModelScope.launch {
-                delay(180)
-                updateBookUseCase(committed)
-                LibraryScreen.refreshListChannel.trySend(0)
-                HistoryScreen.refreshListChannel.trySend(0)
+                // The visible shelf needs a refresh only once, when the reader closes.
+                delay(250)
+                updateBookUseCase.position(committed)
             }
         }
     }
@@ -130,24 +127,15 @@ class ReaderModel @Inject constructor(
 
                         _effects.emit(ReaderEffect.OnSystemBarsVisibility(show = null))
 
-                        val lastOpened = getHistoryForBookUseCase(_state.value.book.id)?.time
                         _state.update {
                             it.copy(
                                 showMenu = false,
-                                book = it.book.copy(
-                                    lastOpened = lastOpened
-                                ),
                                 pages = session,
                                 isLoading = session == null,
                                 text = text
                             )
                         }
                         ensureActive()
-
-                        updateBookUseCase(_state.value.book)
-
-                        LibraryScreen.refreshListChannel.trySend(0)
-                        HistoryScreen.refreshListChannel.trySend(0)
 
                         if (session == null) onEvent(ReaderEvent.OnRestoreScroll)
                     }
@@ -220,10 +208,8 @@ class ReaderModel @Inject constructor(
                             )
                         }
 
-                        updateBookUseCase(_state.value.book)
+                        updateBookUseCase.position(_state.value.book)
 
-                        LibraryScreen.refreshListChannel.trySend(300)
-                        HistoryScreen.refreshListChannel.trySend(300)
                     }
                 }
 
@@ -329,7 +315,7 @@ class ReaderModel @Inject constructor(
 
                     if (pages != null) {
                         pageSave?.cancel()
-                        updateBookUseCase(_state.value.book)
+                        updateBookUseCase.position(_state.value.book)
                         LibraryScreen.refreshListChannel.trySend(0)
                         HistoryScreen.refreshListChannel.trySend(0)
                     } else if (
@@ -349,7 +335,7 @@ class ReaderModel @Inject constructor(
                         }
 
                         readingCache.checkpoint(_state.value.book)
-                        updateBookUseCase(_state.value.book)
+                        updateBookUseCase.position(_state.value.book)
 
                         LibraryScreen.refreshListChannel.trySend(0)
                         HistoryScreen.refreshListChannel.trySend(0)
@@ -517,10 +503,7 @@ class ReaderModel @Inject constructor(
             }
 
             readingCache.checkpoint(_state.value.book)
-            updateBookUseCase(_state.value.book)
-
-            LibraryScreen.refreshListChannel.trySend(0)
-            HistoryScreen.refreshListChannel.trySend(0)
+            updateBookUseCase.position(_state.value.book)
         }
     }
 

@@ -32,6 +32,8 @@ interface BookRepository {
         book: Book
     ): Result<Unit>
 
+    suspend fun updatePosition(book: Book): Result<Unit>
+
     suspend fun updateBook(
         book: Book
     ): Result<Unit>

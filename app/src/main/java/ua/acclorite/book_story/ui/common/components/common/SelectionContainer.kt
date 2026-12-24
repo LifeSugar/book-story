@@ -18,6 +18,8 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
@@ -233,6 +235,7 @@ fun SelectionContainer(
     onWebSearchRequested: ((String) -> Unit),
     onTranslateRequested: ((String) -> Unit),
     onDictionaryRequested: ((String) -> Unit),
+    selectionColors: TextSelectionColors = LocalTextSelectionColors.current,
     content: @Composable (toolbarHidden: Boolean) -> Unit
 ) {
     val view = LocalView.current
@@ -272,6 +275,7 @@ fun SelectionContainer(
     }
 
     CompositionLocalProvider(
+        LocalTextSelectionColors provides selectionColors,
         LocalClipboard provides copier,
         LocalTextToolbar provides selectionToolbar
     ) {

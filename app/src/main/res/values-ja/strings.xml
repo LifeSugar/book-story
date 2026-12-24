@@ -293,12 +293,12 @@
     <string name="start_theme_preferences">テーマの設定</string>
     <string name="start_done_desc">基本設定は完了です。ヘルプからアプリの使い方を学びませんか?</string>
     <string name="today">今日</string>
-    <string name="horizontal_gesture_pull_anim_option">プルアニメーション</string>
+    <string name="horizontal_gesture_pull_anim_option">めくりを深くする</string>
     <string name="help_desc_how_to_use_color_presets_1">外観設定を開きます(参照：リーダーをカスタマイズするにはどうすればいいですか?)。「カラープリセット」設定から使用するプリセットを選択でき、希望するものをクリックして選択すると、リーダーの色も変更されます。カラープリセットを並び替えたい場合は、選択して「ハンドル」アイコンボタンを押したまま、ドラッグして希望の位置に移動させます。外観設定の『色』サブカテゴリで対応するものを有効にし、リーダーのトップバーを左もしくは右にスワイプするとカラープリセットを素早く変更できます。</string>
     <string name="help_desc_how_to_use_perception_expander_1">知覚拡張機能は、書籍をより早く読むのに役立ちます。使うには、まずリーダー設定でこれを有効にします(参照：リーダーをカスタマイズするにはどうすればいいですか?)。有効にすると、リーダーの両側に２本の白く細い線が表示されます。読む速度をさらに最適化するには、中央の周りのスペースがさらに少なくなるように余白を調整します。これを使うには、画面の中央に焦点を合わせながら周辺視野で両側のテキストを拾うようにして読みます。読むときに各行を読んだ後に行の両端を直接見ずに、中央に焦点を合わせ続けてください。</string>
-    <string name="horizontal_gesture_alpha_anim_option">視覚アニメーション</string>
-    <string name="horizontal_gesture_alpha_anim_option_desc">水平ジェスチャーを使用するときに視覚アニメーションを有効にします</string>
-    <string name="horizontal_gesture_pull_anim_option_desc">水平ジェスチャーを使用した際、スワイプ方向に画面が押されるようなアニメーションが有効になります</string>
+    <string name="horizontal_gesture_alpha_anim_option">紙の裏写り</string>
+    <string name="horizontal_gesture_alpha_anim_option_desc">ページをめくるときに裏から透ける文字を濃くします</string>
+    <string name="horizontal_gesture_pull_anim_option_desc">ページをめくるときに角を高く持ち上げ、紙の曲がりを大きくします</string>
     <string name="alignment_justify">均等</string>
     <string name="highlighted_reading_level">レベル</string>
     <string name="green2_theme">イオ</string>

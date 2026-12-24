@@ -39,7 +39,9 @@ class BookRepositoryImpl @Inject constructor(
 
     override suspend fun searchBooks(query: String): Result<List<Book>> = runCatching {
         withContext(Dispatchers.IO) {
-            database.bookDao.searchBooks(query).map { bookMapper.toBook(it) }
+            database.bookDao.searchShelf(query).map {
+                bookMapper.toBook(it.book).copy(lastOpened = it.lastOpened)
+            }
         }
     }
 
@@ -73,6 +75,12 @@ class BookRepositoryImpl @Inject constructor(
             database.bookDao.insertBook(bookMapper.toBookEntity(book))
             WidgetViews.libraryChanged(app)
         }
+    }
+
+    override suspend fun updatePosition(book: Book): Result<Unit> = runCatching {
+        check(database.bookDao.updatePosition(
+            book.id, book.filePath, book.scrollIndex, book.scrollOffset, book.progress
+        ) == 1)
     }
 
     override suspend fun updateBook(book: Book): Result<Unit> = runCatching {

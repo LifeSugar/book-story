@@ -13,7 +13,7 @@ import ua.acclorite.book_story.ui.study.DictionaryLayers
 import android.content.pm.ActivityInfo
 import android.os.Parcelable
 import android.view.WindowManager
-import androidx.compose.animation.animateColorAsState
+import ua.acclorite.book_story.ui.reader.readingColors
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -116,12 +116,13 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
             }
         }
 
-        val backgroundColor = animateColorAsState(
-            targetValue = settingsState.value.selectedColorPreset.backgroundColor
-        )
-        val fontColor = animateColorAsState(
-            targetValue = settingsState.value.selectedColorPreset.fontColor
-        )
+        val saved = settingsState.value.selectedColorPreset
+        val follow = settings.readerFollowsTheme.value
+        val dark = settings.darkTheme.value.isDark()
+        val black = settings.pureDark.value.isPureDark(activity)
+        val colors = remember(saved, follow, dark, black) { readingColors(saved, follow, dark, black) }
+        val backgroundColor = colors.backgroundColor
+        val fontColor = colors.fontColor
         val lineHeight = remember(
             settings.fontSize.value,
             settings.lineHeight.value
@@ -200,8 +201,8 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
         }
         val imagesColorEffects = remember(
             settings.imagesColorEffects.value,
-            fontColor.value,
-            backgroundColor.value
+            fontColor,
+            backgroundColor
         ) {
             when (settings.imagesColorEffects.lastValue) {
                 ReaderColorEffects.OFF,
@@ -211,12 +212,12 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                 )
 
                 ReaderColorEffects.FONT -> ColorFilter.tint(
-                    color = fontColor.value,
+                    color = fontColor,
                     blendMode = BlendMode.Color
                 )
 
                 ReaderColorEffects.BACKGROUND -> ColorFilter.tint(
-                    color = backgroundColor.value,
+                    color = backgroundColor,
                     blendMode = BlendMode.Color
                 )
             }
@@ -328,10 +329,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
             }
         }
         val page = state.value.pages?.position
-        val progress = if (page != null) {
-            val percent = page.progress.calculateProgress(1)
-            "${page.number} / ${page.count}   ·   $percent%"
-        } else remember(bookProgress, chapterProgress) {
+        val progress = page?.label ?: remember(bookProgress, chapterProgress) {
             "${bookProgress}${chapterProgress}"
         }
 
@@ -405,7 +403,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
             if (study != null) StudyPanels(study) {
                 screenModel.onEvent(ReaderEvent.OnMenuVisibility(show = false, saveCheckpoint = false))
             }
-            ReadingPreview(bookId, reader, screenModel.readingCache, backgroundColor.value, fontColor.value) {
+            ReadingPreview(bookId, reader, screenModel.readingCache, backgroundColor, fontColor) {
                 DictionaryLayers(study) {
                     ReaderContent(
                         book = state.value.book,
@@ -415,7 +413,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                         listState = listState,
                         currentChapter = state.value.currentChapter,
                         nestedScrollConnection = nestedScrollConnection.value,
-                        fastColorPresetChange = settings.fastColorPresetChange.value,
+                        fastColorPresetChange = !follow && settings.fastColorPresetChange.value,
                         perceptionExpander = settings.perceptionExpander.value,
                         perceptionExpanderPadding = perceptionExpanderPadding,
                         perceptionExpanderThickness = perceptionExpanderThickness,
@@ -446,8 +444,8 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                         paragraphHeight = paragraphHeight,
                         sidePadding = sidePadding,
                         bottomBarPadding = bottomBarPadding,
-                        backgroundColor = backgroundColor.value,
-                        fontColor = fontColor.value,
+                        backgroundColor = backgroundColor,
+                        fontColor = fontColor,
                         images = settings.images.value,
                         imagesCaptions = settings.imagesCaptions.value,
                         imagesCornersRoundness = imagesCornersRoundness,

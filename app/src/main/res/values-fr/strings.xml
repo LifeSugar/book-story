@@ -288,7 +288,7 @@
     <string name="set_up_scanning">Configurer le scan</string>
     <string name="expand_content_desc">Agrandir</string>
     <string name="horizontal_gesture_off">Désactivé</string>
-    <string name="horizontal_gesture_alpha_anim_option_desc">Activer l\'animation de visibilité quand un geste horizontal est effectué</string>
+    <string name="horizontal_gesture_alpha_anim_option_desc">Rendre le texte plus visible par transparence au dos de la page</string>
     <string name="highlighted_reading_level">niveau</string>
     <string name="highlighted_reading_option">Surligner les mots</string>
     <string name="progress_count_option">Indicateur de progression</string>
@@ -326,7 +326,7 @@
     <string name="red_gray_theme">Callisto</string>
     <string name="purple_gray_theme">Ceres</string>
     <string name="error_no_file">Le fichier n\'existe pas ou est inaccessible</string>
-    <string name="horizontal_gesture_alpha_anim_option">Animation de visibilité</string>
+    <string name="horizontal_gesture_alpha_anim_option">Papier translucide</string>
     <string name="images_option">Images</string>
     <string name="images_option_desc">Affiche les images</string>
     <string name="progress_bar_padding_option">Marges</string>
@@ -365,8 +365,8 @@
     <string name="tabs_settings">Onglets</string>
     <string name="categories_settings">Catégories</string>
     <string name="library_categories_option_note">Initialement, les livres sont ajoutés à la catégorie par défaut, mais ils peuvent appartenir à plusieurs catégories personnalisées créées ici. La suppression d\'une catégorie ici ne supprimera pas les livres de la bibliothèque. Maintenez l\'icône de la catégorie et déplacez-la pour réorganiser les catégories.</string>
-    <string name="horizontal_gesture_pull_anim_option">Animation de traction</string>
-    <string name="horizontal_gesture_pull_anim_option_desc">Activer l\'animation de traction lors de l\'utilisation d\'un geste horizontal</string>
+    <string name="horizontal_gesture_pull_anim_option">Courbure accentuée</string>
+    <string name="horizontal_gesture_pull_anim_option_desc">Soulever davantage le coin et accentuer la courbure de la feuille en tournant la page</string>
     <string name="images_captions_option">Légendes</string>
     <string name="images_captions_option_desc">Afficher les légendes sous les images</string>
     <string name="read_button_option">Montrer le bouton «Lire»</string>

@@ -227,13 +227,13 @@
     <string name="horizontal_gesture_option">Page turns · reopen the book to switch modes</string>
     <string name="horizontal_gesture_scroll_option">Scroll fraction</string>
     <string name="horizontal_gesture_sensitivity_option">Sensitivity</string>
-    <string name="horizontal_gesture_alpha_anim_option">Visibility animation</string>
+    <string name="horizontal_gesture_alpha_anim_option">Translucent paper</string>
     <string name="horizontal_gesture_alpha_anim_option_desc">
-        Enable visibility animation when using horizontal gesture
+        Show more of the print through the back of a turning page
     </string>
-    <string name="horizontal_gesture_pull_anim_option">Pull animation</string>
+    <string name="horizontal_gesture_pull_anim_option">Deeper page curl</string>
     <string name="horizontal_gesture_pull_anim_option_desc">
-        Enable pull animation when using horizontal gesture
+        Lift the corner higher and increase the curve during page turns
     </string>
     <string name="bottom_bar_padding_option">Bottom bar margin</string>
     <string name="highlighted_reading_option">Highlight words</string>
@@ -638,4 +638,6 @@
     <string name="note_content_desc">Note</string>
 
     <string name="leaf_find_chapter">Chapter name or number</string>
+    <string name="leaf_follow_reader_theme">Match page to app theme</string>
+    <string name="leaf_follow_reader_theme_desc">Use light, dark or black paper with the app. Turn off to choose a reading preset.</string>
 </resources>

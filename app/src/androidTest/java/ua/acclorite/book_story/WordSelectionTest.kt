@@ -31,6 +31,10 @@ import org.junit.Test
 import ua.acclorite.book_story.ui.study.*
 
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import ua.acclorite.book_story.domain.model.reader.ColorPreset
+import ua.acclorite.book_story.ui.reader.paperSelection
+import ua.acclorite.book_story.ui.reader.readingColors
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.*
@@ -55,7 +59,11 @@ class WordSelectionTest {
     }
 
     // A private, synthetic page. No reading history, network calls or live display capture.
-    @Test fun words() {
+    @Test fun words() = verify(false)
+    @Test fun nightWords() = verify(true)
+
+    private fun verify(dark: Boolean) {
+        val colors = readingColors(ColorPreset.default, true, dark, false)
         val test = InstrumentationRegistry.getInstrumentation()
         val ctx = test.targetContext
         val images = ImageReader.newInstance(1080, 2340, PixelFormat.RGBA_8888, 3)
@@ -98,7 +106,7 @@ class WordSelectionTest {
                 dialog.window!!.decorView.setViewTreeSavedStateRegistryOwner(owner)
                 dialog.setContentView(view)
                 view.setContent {
-                    val style = TextStyle(color = Color.Black, fontSize = 18.sp, lineHeight = 28.sp, letterSpacing = 0.em,
+                    val style = TextStyle(color = colors.fontColor, fontSize = 18.sp, lineHeight = 28.sp, letterSpacing = 0.em,
                         textAlign = TextAlign.Justify, textIndent = TextIndent(firstLine = 36.sp),
                         lineBreak = LineBreak.Paragraph, fontFamily = FontFamily.Default)
                     val base = LocalClipboard.current
@@ -108,10 +116,11 @@ class WordSelectionTest {
                         }
                     } }
                     CompositionLocalProvider(LocalOnBackPressedDispatcherOwner provides owner,
+                        LocalTextSelectionColors provides paperSelection(colors.backgroundColor),
                         LocalStudy provides study, LocalTextToolbar provides toolbar, LocalClipboard provides clipboard) {
                         SelectionContainer {
-                            PagedLayout(session, Modifier.fillMaxSize().background(Color.White).padding(24.dp, 54.dp),
-                                style, style, 9.dp, true, true, 1f, Alignment.Center, 0.dp, null, null, null, {})
+                            PagedLayout(session, Modifier.fillMaxSize().background(colors.backgroundColor).padding(24.dp, 54.dp),
+                                style, style, 9.dp, true, true, 1f, Alignment.Center, 0.dp, null, null, null, {}, paper = colors.backgroundColor)
                         }
                     }
                 }
@@ -126,10 +135,24 @@ class WordSelectionTest {
                 assertEquals(PixelCopy.SUCCESS, copiedFrame.get(4, TimeUnit.SECONDS))
                 // Compare both ends of the selection to actual ink, not to another caret calculation.
                 fun inkAt(x: Int) = (area.top.toInt() + 3..area.top.toInt() + 60).any { y ->
-                    android.graphics.Color.red(bitmap.getPixel(x, y)) < 90
+                    val intensity = android.graphics.Color.red(bitmap.getPixel(x, y))
+                    if (dark) intensity > 155 else intensity < 90
                 }
                 val l = area.left.toInt()
                 val r = area.right.toInt()
+                // Most of the space between letters must visibly differ from unselected paper.
+                val selected = if (dark) 64..126 else 135..208
+                val shaded = (l..r).sumOf { x ->
+                    (area.top.toInt() + 4..area.top.toInt() + 58).count { y ->
+                        android.graphics.Color.red(bitmap.getPixel(x, y)) in selected
+                    }
+                }
+                if (dark && InstrumentationRegistry.getArguments().getString("savePaperPreview") == "yes") {
+                    java.io.File(ctx.cacheDir, "leaf-night-selection.png").outputStream().use {
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+                    }
+                }
+                assertTrue("Selection blends into paper ($shaded)", shaded > (r - l) * 16)
                 assertTrue("First glyph outside selection", (l..l + 10).any(::inkAt))
                 assertTrue("Last glyph outside selection", (r - 10..r).any(::inkAt))
                 assertFalse("Selection cuts a letter", (l - 12..l - 3).any(::inkAt) || (r + 3..r + 12).any(::inkAt))

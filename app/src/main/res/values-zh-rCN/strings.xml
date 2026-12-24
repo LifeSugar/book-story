@@ -345,15 +345,15 @@
     <string name="collapse_content_desc">折叠</string>
     <string name="scan_browse_settings">扫描</string>
     <string name="browse_scan_option_note">这些文件夹用于扫描和检索浏览器中的文件。在此处删除文件夹不会从库中删除实际文件或书籍。要撤销访问权限，请单击相应的按钮。</string>
-    <string name="horizontal_gesture_alpha_anim_option">视觉动画</string>
+    <string name="horizontal_gesture_alpha_anim_option">纸背透字</string>
     <string name="start_scan_preferences">扫描首选项</string>
     <string name="display_tab">显示</string>
     <string name="display_settings">显示</string>
     <string name="remove_content_desc">移除</string>
     <string name="note_content_desc">笔记</string>
-    <string name="horizontal_gesture_alpha_anim_option_desc">使用水平手势时启用视觉动画</string>
-    <string name="horizontal_gesture_pull_anim_option">拉动动画</string>
-    <string name="horizontal_gesture_pull_anim_option_desc">使用水平手势时启用拉动动画</string>
+    <string name="horizontal_gesture_alpha_anim_option_desc">翻页时，纸背透出的字迹更清晰</string>
+    <string name="horizontal_gesture_pull_anim_option">加深卷页</string>
+    <string name="horizontal_gesture_pull_anim_option_desc">加大翻页时纸张的弯曲幅度，页角抬得更高</string>
     <string name="support_development_option">支持开发</string>
     <string name="add_folder">添加文件夹</string>
     <string name="set_up_scanning">设置扫描</string>
@@ -401,4 +401,6 @@
     <string name="green2_theme">Io</string>
     <string name="select_all_books_content_desc">选中所有书籍</string>
     <string name="leaf_find_chapter">搜索章节名称或输入目录序号</string>
+    <string name="leaf_follow_reader_theme">书页跟随应用明暗</string>
+    <string name="leaf_follow_reader_theme_desc">随应用切换浅色、深色或纯黑纸张。关闭后可手动选择阅读配色。</string>
 </resources>

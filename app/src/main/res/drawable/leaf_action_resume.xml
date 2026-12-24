@@ -3,7 +3,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#EFEFEF" android:pathData="M104,54 A50,50 0,1 1,4,54 A50,50 0,1 1,104,54" />
-    <path android:pathData="@string/leaf_veins" android:strokeWidth="4.5"
-            android:strokeLineJoin="round" android:strokeLineCap="round" android:strokeColor="#303030" />
+    <path android:fillColor="#A9A9A9" android:pathData="M104,54 A50,50 0,1 1,4,54 A50,50 0,1 1,104,54" />
+    <group android:translateX="0" android:translateY="2">
+        <path android:pathData="@string/leaf_ginkgo" android:strokeColor="#1F000000"
+            android:strokeWidth="3.5" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    </group>
+    <path android:pathData="@string/leaf_ginkgo" android:strokeColor="#FFFFFF" android:fillColor="#FFFFFF"
+            android:strokeWidth="2.4" android:strokeLineJoin="round" android:strokeLineCap="round" />
 </vector>

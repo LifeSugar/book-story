@@ -33,7 +33,7 @@ class LauncherDeviceTest {
         assertNull(LauncherShortcut.from("foreign.RESUME"))
     }
 
-    @Test fun adaptiveIconKeepsMonochromeVeinsSymmetric() {
+    @Test fun adaptiveIconKeepsWhiteGinkgoSymmetric() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val icon = context.packageManager.getApplicationIcon(context.packageName)
         assertTrue(icon is AdaptiveIconDrawable)
@@ -42,9 +42,14 @@ class LauncherDeviceTest {
             icon.setBounds(0, 0, size, size)
             icon.draw(Canvas(bitmap))
             val middle = size / 2
-            val midrib = bitmap.getPixel(middle, middle)
-            assertEquals(255, Color.alpha(midrib))
-            assertTrue(Color.red(midrib) < 110)
+            // White silhouette and stem, with an open notch and generous outside margins.
+            val stem = bitmap.getPixel(middle, size * 72 / 100)
+            val center = bitmap.getPixel(middle, middle)
+            assertEquals(255, Color.alpha(stem))
+            assertTrue(Color.red(stem) > 240)
+            assertEquals(Color.WHITE, center)
+            assertTrue(Color.red(bitmap.getPixel(size / 8, middle)) < 247)
+            assertTrue(Color.red(bitmap.getPixel(middle, size * 3 / 10)) < 251)
             var leftInk = 0
             var rightInk = 0
             for (y in 0 until size) for (x in 0 until size) {
@@ -52,12 +57,12 @@ class LauncherDeviceTest {
                 if (Color.alpha(pixel) != 255) continue
                 assertEquals(Color.red(pixel), Color.green(pixel))
                 assertEquals(Color.green(pixel), Color.blue(pixel))
-                if (Color.red(pixel) < 130) {
+                if (Color.red(pixel) > 250) {
                     if (x < middle) leftInk++ else rightInk++
                 }
             }
-            assertTrue(leftInk > size * size * .035)
-            assertEquals(leftInk.toDouble(), rightInk.toDouble(), leftInk * .06)
+            assertTrue(leftInk in (size * size * .045).toInt()..(size * size * .12).toInt())
+            assertEquals(leftInk.toDouble(), rightInk.toDouble(), leftInk * .1)
             if (InstrumentationRegistry.getArguments().getString("saveLauncherPreview") == "true") {
                 File(context.cacheDir, "launcher-$size.png").outputStream().use {
                     bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
