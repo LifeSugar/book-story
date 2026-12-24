@@ -378,6 +378,7 @@
     <string name="images_captions_option_desc">在图片下方显示说明文字</string>
     <string name="leaf_tap_help">关闭后点按查看详情。长按书籍可打开快捷菜单。</string>
     <string name="leaf_book_info">书籍详情</string>
+    <string name="leaf_create_destination">还没有可用的分类。先创建一个分类，再确认移动。</string>
     <string name="leaf_move">移动到分类</string>
     <string name="leaf_multiselect">多选</string>
     <string name="leaf_shortcuts">书籍快捷菜单</string>

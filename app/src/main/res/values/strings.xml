@@ -257,6 +257,7 @@
     <!-- Library -->
     <string name="leaf_tap_help">Turn off to open details on tap. Long press a book for shortcuts.</string>
     <string name="leaf_book_info">Book details</string>
+    <string name="leaf_create_destination">Create your first category, then confirm where to move the selected books.</string>
     <string name="leaf_move">Move to category</string>
     <string name="leaf_multiselect">Select multiple</string>
     <string name="leaf_shortcuts">Book shortcuts</string>

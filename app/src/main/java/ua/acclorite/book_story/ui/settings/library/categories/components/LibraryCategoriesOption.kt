@@ -202,7 +202,7 @@ private fun LibraryCategoriesRemoveDialog(
 }
 
 @Composable
-private fun LibraryCategoriesCreateDialog(
+internal fun LibraryCategoriesCreateDialog(
     onDismiss: () -> Unit,
     onAction: (title: String) -> Unit
 ) {
