@@ -198,7 +198,7 @@ fun LibraryTopBar(
                         enabled = !isLoading && !isRefreshing,
                         disableOnClick = false,
                     ) {
-                        showMoveDialog(LibraryEvent.OnShowMoveDialog)
+                        showMoveDialog(LibraryEvent.OnShowMoveDialog())
                     }
                     IconButton(
                         icon = Icons.Outlined.Delete,
@@ -206,7 +206,7 @@ fun LibraryTopBar(
                         enabled = !isLoading && !isRefreshing,
                         disableOnClick = false
                     ) {
-                        showDeleteDialog(LibraryEvent.OnShowDeleteDialog)
+                        showDeleteDialog(LibraryEvent.OnShowDeleteDialog())
                     }
                 }
             ),

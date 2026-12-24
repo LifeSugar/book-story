@@ -17,7 +17,6 @@ import ua.acclorite.book_story.domain.model.library.Category
 import ua.acclorite.book_story.presentation.library.LibraryEvent
 import ua.acclorite.book_story.presentation.library.model.LibraryLayout
 import ua.acclorite.book_story.presentation.library.model.LibrarySortOrder
-import ua.acclorite.book_story.presentation.library.model.LibraryTitlePosition
 import ua.acclorite.book_story.presentation.library.model.SelectableBook
 import ua.acclorite.book_story.presentation.settings.SettingsEvent
 
@@ -25,9 +24,9 @@ import ua.acclorite.book_story.presentation.settings.SettingsEvent
 @Composable
 fun LibraryContent(
     books: List<SelectableBook>,
+    dialogTargets: List<SelectableBook>,
     selectedItemsCount: Int,
     hasSelectedItems: Boolean,
-    titlePosition: LibraryTitlePosition,
     readButton: Boolean,
     showProgress: Boolean,
     showCategoryTabs: Boolean,
@@ -75,9 +74,9 @@ fun LibraryContent(
 ) {
     LibraryDialog(
         dialog = dialog,
-        books = books,
+        books = dialogTargets,
         categories = categories,
-        selectedItemsCount = selectedItemsCount,
+        selectedItemsCount = dialogTargets.size,
         actionMoveDialog = actionMoveDialog,
         actionDeleteDialog = actionDeleteDialog,
         dismissDialog = dismissDialog,
@@ -102,7 +101,6 @@ fun LibraryContent(
         books = books,
         selectedItemsCount = selectedItemsCount,
         hasSelectedItems = hasSelectedItems,
-        titlePosition = titlePosition,
         readButton = readButton,
         showProgress = showProgress,
         showBookCount = showBookCount,

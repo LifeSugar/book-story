@@ -19,6 +19,7 @@ fun LibraryReadButtonOption() {
     SwitchWithTitle(
         selected = settings.libraryShowReadButton.value,
         title = stringResource(id = R.string.read_button_option),
+        description = stringResource(R.string.leaf_tap_help),
         onClick = {
             settings.libraryShowReadButton.update(!settings.libraryShowReadButton.lastValue)
         }

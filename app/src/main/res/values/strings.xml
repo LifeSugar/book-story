@@ -255,7 +255,13 @@
     <string name="progress_count_option">Progress count</string>
 
     <!-- Library -->
-    <string name="read_button_option">Show «Read» button</string>
+    <string name="leaf_tap_help">Turn off to open details on tap. Long press a book for shortcuts.</string>
+    <string name="leaf_book_info">Book details</string>
+    <string name="leaf_move">Move to category</string>
+    <string name="leaf_multiselect">Select multiple</string>
+    <string name="leaf_shortcuts">Book shortcuts</string>
+    <string name="leaf_select">Toggle selection</string>
+    <string name="read_button_option">Tap to read</string>
     <string name="show_progress_option">Show progress</string>
     <string name="title_position_option">Title position</string>
     <string name="show_book_count_option">Show book count</string>
@@ -459,36 +465,17 @@
     <string name="help_title_how_to_move_or_delete_books">How do I move or delete books?</string>
     <string name="help_desc_how_to_move_or_delete_books_1">Go to the</string>
     <string name="help_desc_how_to_move_or_delete_books_2">Library</string>
-    <string name="help_desc_how_to_move_or_delete_books_3">
-        Hold down the first book\'s cover image until it is selected,
-        now you can simply click all cover images of books you want to select.
-        You can also select books in multiple categories.
-        After you have chosen all desired books, you can click the arrow icon to move
-        and trash bin icon to delete books.
-    </string>
+    <string name="help_desc_how_to_move_or_delete_books_3">Long press a book and choose Move to category or Delete. To manage several books, choose Select multiple, tap the other books, then use the toolbar.</string>
 
     <string name="help_title_how_to_edit_book">How do I edit a book?</string>
     <string name="help_desc_how_to_edit_book_1">Go to the</string>
     <string name="help_desc_how_to_edit_book_2">Library</string>
-    <string name="help_desc_how_to_edit_book_3">
-        and click the book\'s cover image to see book\'s details.
-        Now you can hold down the book\'s title, author or description to edit it
-        or cover image to change, reset or delete cover image.
-    </string>
+    <string name="help_desc_how_to_edit_book_3">Long press a book and choose Book details. Long press the title, author or description to edit it. Long press the cover to change or remove it.</string>
 
     <string name="help_title_how_to_read_book">How do I read a book?</string>
     <string name="help_desc_how_to_read_book_1">Go to the</string>
     <string name="help_desc_how_to_read_book_2">Library</string>
-    <string name="help_desc_how_to_read_book_3">
-        To start reading the book click the button in the bottom right corner of the book you want to read.
-        Also you can start reading the book by clicking it\'s cover image
-        to see book\'s details and then click the button in the bottom right corner.
-        The progress will be saved and restored automatically.
-        You can bring top and bottom bars by clicking anywhere on the screen.
-        By clicking the title of the book you will be transferred to the book\'s details.
-        By clicking the gear icon you will see Reader settings.
-        You can use bottom bar\'s slider to change progress.
-    </string>
+    <string name="help_desc_how_to_read_book_3">Tap a book to read. Long press for details and shortcuts. Tap the center of a page to show the reading menu, or tap either side or swipe to turn pages.</string>
 
     <string name="help_title_how_to_customize_reader">How do I customize the Reader?</string>
     <string name="help_desc_how_to_customize_reader_1">

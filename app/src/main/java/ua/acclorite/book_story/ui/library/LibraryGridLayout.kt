@@ -39,7 +39,7 @@ fun LibraryGridLayout(
         val height = shelfCoverHeight(maxWidth / columns)
         val rows = (books.size + columns - 1) / columns
         // Only add empty shelves that fit the viewport. Extra shelves should never force scrolling.
-        val shelves = maxOf(rows, ((maxHeight - 20.dp) / (height + 97.dp)).toInt())
+        val shelves = maxOf(rows, ((maxHeight - 20.dp) / (height + 39.dp)).toInt())
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) {
             items(shelves, key = { books.getOrNull(it * columns)?.data?.id?.toLong() ?: -1L - it }) { row ->
                 Row(Modifier.fillMaxWidth().padding(top = 29.dp), verticalAlignment = Alignment.Top) {
@@ -50,25 +50,27 @@ fun LibraryGridLayout(
                             if (book != null) {
                                 key(book.data.id) { itemContent(book) }
                             } else {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) {
-                                        if (index == books.size && row < rows && books.none { it.selected }) {
-                                            Column(Modifier.clickable(role = Role.Button) {
+                                Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) {
+                                    if (index == books.size && row < rows && books.none { it.selected }) {
+                                        Column(
+                                            Modifier.clickable(role = Role.Button) {
                                                 nav.push(BrowseScreen, saveInBackStack = false)
-                                            }.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                                Icon(Icons.Outlined.Add, null, Modifier.size(30.dp),
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                Text("添加书籍", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            }
+                                            }.padding(10.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Icon(Icons.Outlined.Add, null, Modifier.size(26.dp),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(.8f))
+                                            Text("添加书籍", fontSize = 11.5.sp, maxLines = 1,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                     }
-                                    Ledge()
                                 }
                             }
                         }
                     }
                 }
-                if (row >= rows) Spacer(Modifier.height(53.dp))
+                // A continuous ledge sits directly below the covers, even in an incomplete row.
+                Ledge()
             }
         }
     }

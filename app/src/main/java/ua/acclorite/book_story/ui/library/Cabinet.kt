@@ -94,18 +94,19 @@ internal fun CabinetCategories(
     HorizontalDivider(color = Color.White.copy(if (dark) .055f else .75f))
 }
 
-// A shared ledge runs continuously under the spines in a row.
+// A fine highlight and a short shadow separate the rows.
 @Composable
 internal fun Ledge() {
     val dark = MaterialTheme.colorScheme.surface.luminance() < .5f
-    Box(Modifier.fillMaxWidth().height(15.dp).drawBehind {
-        val face = 5.dp.toPx()
+    Box(Modifier.fillMaxWidth().padding(horizontal = 7.dp).height(10.dp).drawBehind {
+        val face = 2.5.dp.toPx()
         drawRect(Brush.verticalGradient(listOf(
-            Color.Black.copy(if (dark) .52f else .18f), Color.Transparent
-        ), face, size.height), topLeft = Offset(0f, face))
-        drawRect(if (dark) Color(0xFF292929) else Color(0xFFF8F8F8),
+            Color.Black.copy(if (dark) .32f else .105f), Color.Transparent
+        ), face, size.height), topLeft = Offset(0f, face),
+            size = size.copy(height = (size.height - face).coerceAtLeast(0f)))
+        drawRect(if (dark) Color(0xFF262626) else Color(0xFFF5F5F5),
             size = size.copy(height = face))
-        drawLine(Color.White.copy(if (dark) .16f else .97f), Offset.Zero, Offset(size.width, 0f), 2f)
-        drawLine(Color.Black.copy(.12f), Offset(0f, face), Offset(size.width, face), 1f)
+        drawLine(Color.White.copy(if (dark) .12f else .9f), Offset.Zero, Offset(size.width, 0f), 1.dp.toPx())
+        drawLine(Color.Black.copy(.08f), Offset(0f, face), Offset(size.width, face), 1f)
     })
 }

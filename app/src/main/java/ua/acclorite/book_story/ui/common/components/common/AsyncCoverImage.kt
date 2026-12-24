@@ -32,7 +32,8 @@ fun AsyncCoverImage(
     contentDescription: String? = stringResource(id = R.string.cover_image_content_desc),
     modifier: Modifier,
     alpha: Float = 1f,
-    grayscale: Boolean = LocalSettings.current.libraryGrayscaleCovers.value
+    grayscale: Boolean = LocalSettings.current.libraryGrayscaleCovers.value,
+    onAspectRatio: ((Float) -> Unit)? = null
 ) {
     AsyncImage(
         model = ImageRequest.Builder(LocalContext.current)
@@ -43,6 +44,12 @@ fun AsyncCoverImage(
         modifier = modifier,
         alpha = alpha,
         colorFilter = if (grayscale) coverGrayscale else null,
-        contentScale = ContentScale.Crop
+        contentScale = if (onAspectRatio == null) ContentScale.Crop else ContentScale.Fit,
+        onSuccess = { state ->
+            val image = state.result.drawable
+            if (image.intrinsicWidth > 0 && image.intrinsicHeight > 0) {
+                onAspectRatio?.invoke(image.intrinsicWidth.toFloat() / image.intrinsicHeight)
+            }
+        }
     )
 }

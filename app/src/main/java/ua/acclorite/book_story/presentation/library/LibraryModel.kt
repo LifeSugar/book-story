@@ -166,6 +166,7 @@ class LibraryModel @Inject constructor(
                         _state.update {
                             it.copy(
                                 books = it.books.map { book -> book.copy(selected = false) },
+                                selectedItemsCount = 0,
                                 hasSelectedItems = false
                             )
                         }
@@ -212,16 +213,16 @@ class LibraryModel @Inject constructor(
 
                 is LibraryEvent.OnShowMoveDialog -> {
                     _state.update {
-                        it.copy(
-                            dialog = LibraryScreen.MOVE_DIALOG
-                        )
+                        if (event.bookId != null && it.books.none { b -> b.data.id == event.bookId }) it
+                        else it.copy(dialogBookId = event.bookId, dialog = LibraryScreen.MOVE_DIALOG)
                     }
                 }
 
                 is LibraryEvent.OnActionMoveDialog -> {
                     withContext(Dispatchers.Default) {
-                        _state.value.books.forEach { book ->
-                            if (!book.selected) return@forEach
+                        val targets = _state.value.dialogTargets()
+                        val ids = targets.map { it.data.id }.toSet()
+                        targets.forEach { book ->
                             updateBookUseCase(
                                 book.data.copy(
                                     categories = event.selectedCategories.map { it.id }
@@ -232,7 +233,7 @@ class LibraryModel @Inject constructor(
                         _state.update {
                             it.copy(
                                 books = it.books.map { book ->
-                                    if (!book.selected) return@map book
+                                    if (book.data.id !in ids) return@map book
                                     book.copy(
                                         data = book.data.copy(
                                             categories = event.selectedCategories.map { it.id }
@@ -241,6 +242,8 @@ class LibraryModel @Inject constructor(
                                     )
                                 },
                                 hasSelectedItems = false,
+                                selectedItemsCount = 0,
+                                dialogBookId = null,
                                 dialog = null
                             )
                         }
@@ -252,23 +255,25 @@ class LibraryModel @Inject constructor(
 
                 is LibraryEvent.OnShowDeleteDialog -> {
                     _state.update {
-                        it.copy(
-                            dialog = LibraryScreen.DELETE_DIALOG
-                        )
+                        if (event.bookId != null && it.books.none { b -> b.data.id == event.bookId }) it
+                        else it.copy(dialogBookId = event.bookId, dialog = LibraryScreen.DELETE_DIALOG)
                     }
                 }
 
                 is LibraryEvent.OnActionDeleteDialog -> {
                     withContext(Dispatchers.Default) {
-                        _state.value.books.forEach {
-                            if (!it.selected) return@forEach
+                        val targets = _state.value.dialogTargets()
+                        val ids = targets.map { it.data.id }.toSet()
+                        targets.forEach {
                             deleteBookUseCase(it.data)
                         }
 
                         _state.update {
                             it.copy(
-                                books = it.books.filter { book -> !book.selected },
+                                books = it.books.filterNot { book -> book.data.id in ids },
                                 hasSelectedItems = false,
+                                selectedItemsCount = 0,
+                                dialogBookId = null,
                                 dialog = null
                             )
                         }
@@ -282,6 +287,7 @@ class LibraryModel @Inject constructor(
                 is LibraryEvent.OnDismissDialog -> {
                     _state.update {
                         it.copy(
+                            dialogBookId = null,
                             dialog = null
                         )
                     }

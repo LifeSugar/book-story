@@ -107,9 +107,9 @@ object LibraryScreen : Screen, Parcelable {
 
         LibraryContent(
             books = state.value.books,
+            dialogTargets = if (state.value.dialog == null) emptyList() else state.value.dialogTargets(),
             selectedItemsCount = state.value.selectedItemsCount,
             hasSelectedItems = state.value.hasSelectedItems,
-            titlePosition = settings.libraryTitlePosition.value,
             readButton = settings.libraryShowReadButton.value,
             showProgress = settings.libraryShowProgress.value,
             showCategoryTabs = settings.libraryShowCategoryTabs.value,

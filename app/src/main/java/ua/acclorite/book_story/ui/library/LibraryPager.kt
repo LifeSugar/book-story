@@ -19,7 +19,6 @@ import ua.acclorite.book_story.domain.model.library.Category
 import ua.acclorite.book_story.presentation.library.LibraryEvent
 import ua.acclorite.book_story.presentation.library.model.LibraryLayout
 import ua.acclorite.book_story.presentation.library.model.LibrarySortOrder
-import ua.acclorite.book_story.presentation.library.model.LibraryTitlePosition
 import ua.acclorite.book_story.presentation.library.model.SelectableBook
 import ua.acclorite.book_story.ui.theme.DefaultTransition
 
@@ -36,12 +35,13 @@ fun LibraryPager(
     gridSize: Int,
     autoGridSize: Boolean,
     hasSelectedItems: Boolean,
-    titlePosition: LibraryTitlePosition,
     readButton: Boolean,
     showProgress: Boolean,
     isLoading: Boolean,
     isRefreshing: Boolean,
     selectBook: (LibraryEvent.OnSelectBook) -> Unit,
+    showMoveDialog: (LibraryEvent.OnShowMoveDialog) -> Unit,
+    showDeleteDialog: (LibraryEvent.OnShowDeleteDialog) -> Unit,
     navigateToBrowse: (LibraryEvent.OnNavigateToBrowse) -> Unit,
     navigateToBookInfo: (LibraryEvent.OnNavigateToBookInfo) -> Unit,
     navigateToReader: (LibraryEvent.OnNavigateToReader) -> Unit,
@@ -132,9 +132,10 @@ fun LibraryPager(
                         book = book,
                         layout = layout,
                         hasSelectedItems = hasSelectedItems,
-                        titlePosition = titlePosition,
                         readButton = readButton,
                         showProgress = showProgress,
+                        moveBook = { showMoveDialog(LibraryEvent.OnShowMoveDialog(book.data.id)) },
+                        deleteBook = { showDeleteDialog(LibraryEvent.OnShowDeleteDialog(book.data.id)) },
                         selectBook = { select ->
                             selectBook(
                                 LibraryEvent.OnSelectBook(

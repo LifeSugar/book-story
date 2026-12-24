@@ -22,7 +22,6 @@ import ua.acclorite.book_story.domain.model.library.Category
 import ua.acclorite.book_story.presentation.library.LibraryEvent
 import ua.acclorite.book_story.presentation.library.model.LibraryLayout
 import ua.acclorite.book_story.presentation.library.model.LibrarySortOrder
-import ua.acclorite.book_story.presentation.library.model.LibraryTitlePosition
 import ua.acclorite.book_story.presentation.library.model.SelectableBook
 
 @OptIn(ExperimentalMaterialApi::class)
@@ -31,7 +30,6 @@ fun LibraryScaffold(
     books: List<SelectableBook>,
     selectedItemsCount: Int,
     hasSelectedItems: Boolean,
-    titlePosition: LibraryTitlePosition,
     readButton: Boolean,
     showProgress: Boolean,
     showCategoryTabs: Boolean,
@@ -116,12 +114,13 @@ fun LibraryScaffold(
                 gridSize = gridSize,
                 autoGridSize = autoGridSize,
                 hasSelectedItems = hasSelectedItems,
-                titlePosition = titlePosition,
                 readButton = readButton,
                 showProgress = showProgress,
                 isLoading = isLoading,
                 isRefreshing = isRefreshing,
                 selectBook = selectBook,
+                showMoveDialog = showMoveDialog,
+                showDeleteDialog = showDeleteDialog,
                 navigateToBrowse = navigateToBrowse,
                 navigateToReader = navigateToReader,
                 navigateToBookInfo = navigateToBookInfo

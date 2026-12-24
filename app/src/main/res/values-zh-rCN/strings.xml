@@ -205,7 +205,7 @@
     <string name="help_desc_how_to_move_or_delete_books_1">前往</string>
     <string name="help_desc_how_to_read_book_2">书库</string>
     <string name="help_desc_how_to_customize_app_2">设置</string>
-    <string name="help_desc_how_to_move_or_delete_books_3">长按书籍封面直到选中，然后你可以在不同分类中选择书籍。你也可以选择多个类别中的书籍。当你选择好要处理的书籍后，你可以点击箭头来移动，点击垃圾桶来删除书籍。</string>
+    <string name="help_desc_how_to_move_or_delete_books_3">长按一本书，在快捷菜单中选择「移动到分类」或「删除」。需要同时处理多本书时，选择「多选」，再点选其他书籍，使用顶栏的移动或删除按钮。</string>
     <string name="help_desc_how_to_edit_book_1">前往</string>
     <string name="help_desc_how_to_edit_book_2">书库</string>
     <string name="help_title_how_to_read_book">如何阅读一本书？</string>
@@ -215,7 +215,7 @@
     <string name="help_desc_how_to_customize_app_3">您可以在 \"书库\"、\"历史记录 \"和 \"浏览 \"界面点击右上角的三个点，然后从下拉菜单中选择 \"设置\"。 然后你就会看到此应用程序的所有可用设置。 请随意尝试！</string>
     <string name="help_title_how_to_move_or_delete_books">如何移动或删除书籍？</string>
     <string name="help_title_how_to_edit_book">如何编辑一本书？</string>
-    <string name="help_desc_how_to_edit_book_3">并单击图书的封面查看详细信息。 现在，您可以按住书名、作者或描述进行编辑，或按住封面进行更改、重置或删除封面图片。</string>
+    <string name="help_desc_how_to_edit_book_3">长按书籍并选择「书籍详情」。长按书名、作者或描述即可编辑，长按封面可更换或移除图片。</string>
     <string name="help_desc_how_to_read_book_1">前往</string>
     <string name="help_desc_how_to_customize_reader_2">设置</string>
     <string name="help_desc_how_to_customize_reader_3">然后选择 \"阅读器 \"类别自定义常规设置，或选择 \"外观 \"类别自定义颜色设置。</string>
@@ -233,7 +233,7 @@
     <string name="help_desc_how_to_use_double_click_translation_1">首先，进入阅读器设置（参见：如何自定义阅读器？ 然后，开始读书（参见：如何阅读图书？） 双击要翻译的段落，外部翻译器就会打开并显示段落文本。</string>
     <string name="help_desc_how_to_use_color_presets_1">进入外观设置（参见：如何自定义阅读器？） 你可以在 \"颜色预设 \"设置中选择要使用的颜色预设。 单击你选择的预设，这将改变在阅读器中显示的颜色。 如果想调整颜色预设的顺序，请选中预设并按住 \"Handle(处理)\"图标，然后将其移动到所需位置。 你还可以在外观设置的 \"颜色 \"子类别中启用相应设置，然后在阅读器中左右滑动顶栏，快速更改颜色预设。</string>
     <string name="help_title_how_to_create_color_presets">如何创建和修改颜色预设？</string>
-    <string name="help_desc_how_to_read_book_3">1. 要开始阅读图书，请单击要阅读图书右下角的按钮。\n2. 点击书籍的封面可查看书籍的详细信息，然后点击右下角的按钮开始阅读。\n3. 阅读进度会自动保存和恢复。\n4. 点击屏幕上任意位置，即可调出顶栏和底栏。\n5. 点击书名，就会跳转到该书的详细信息。 点击齿轮图标，即可看到阅读器设置。 你可以使用底栏的滑块来改变进度。</string>
+    <string name="help_desc_how_to_read_book_3">轻点书籍继续阅读。长按书籍可以打开快捷菜单，查看详情或管理书籍。阅读时轻点页面中央显示菜单，点左右两侧或滑动即可翻页。</string>
     <string name="help_desc_how_to_create_color_presets_1">进入外观设置（参见：如何自定义阅读器？） 你可以在 \"颜色 \"子类中 \"颜色预设 \"下的框中修改所有颜色预设的设置。 要创建新的颜色预设，请点击 \"添加 \"按钮。 修改颜色预设有多种方法：点击文本框可以更改颜色预设的名称，移动滑块可以更改颜色预设的颜色，点击 \"Shuffle（洗牌）\"按钮可以洗牌所有颜色。 如果要删除颜色预设，请点击 \"删除 \"按钮。</string>
     <string name="start_welcome">欢迎来到“%1$s”！</string>
     <string name="help_desc_how_to_use_perception_expander_1">Perception Expander可以帮助你加快阅读速度。 首先，在阅读器设置中启用它（请参阅：如何自定义阅读器？） 启用后，阅读器两侧会出现两条竖线。 要进一步优化阅读速度，可以调整边距以减少屏幕四周的空间。 要使用它，请将注意力集中在屏幕中央，同时让你的余光捕捉到两侧的文字。 阅读时，请将注意力集中在中心位置，不要在每一行之后直接看两侧。</string>
@@ -376,7 +376,13 @@
     <string name="library_categories_option_note">书籍一开始被添加到默认分类但可以属于在此创建的几个自定义分类。删除此处的分类不会从书库删除书籍。按住并移动分类图标重新安排分类。</string>
     <string name="images_captions_option">说明文字</string>
     <string name="images_captions_option_desc">在图片下方显示说明文字</string>
-    <string name="read_button_option">显示“阅读”按钮</string>
+    <string name="leaf_tap_help">关闭后点按查看详情。长按书籍可打开快捷菜单。</string>
+    <string name="leaf_book_info">书籍详情</string>
+    <string name="leaf_move">移动到分类</string>
+    <string name="leaf_multiselect">多选</string>
+    <string name="leaf_shortcuts">书籍快捷菜单</string>
+    <string name="leaf_select">切换选择</string>
+    <string name="read_button_option">点按直接阅读</string>
     <string name="show_progress_option">显示进度</string>
     <string name="title_position_option">标题位置</string>
     <string name="show_book_count_option">显示书籍数</string>

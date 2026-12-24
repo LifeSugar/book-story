@@ -3,6 +3,9 @@ package ua.acclorite.book_story
 
 import androidx.compose.ui.unit.dp
 import ua.acclorite.book_story.ui.library.shelfColumns
+import ua.acclorite.book_story.domain.model.library.Book
+import ua.acclorite.book_story.presentation.library.LibraryState
+import ua.acclorite.book_story.presentation.library.model.SelectableBook
 import org.junit.Assert.*
 import org.junit.Test
 import kotlinx.coroutines.runBlocking
@@ -14,6 +17,16 @@ import ua.acclorite.book_story.domain.model.reader.ReaderText
 import ua.acclorite.book_story.domain.use_case.book.GetChapterProgressUseCase
 
 class LeafTest {
+    @Test fun bookShortcutTargetsOnlyThePressedBook() {
+        val shelf = LibraryState(books = (1..3).map {
+            SelectableBook(Book.default.copy(id = it), selected = it != 2)
+        })
+        fun ids(state: LibraryState) = state.dialogTargets().map { it.data.id }
+        assertEquals(listOf(1, 3), ids(shelf))
+        assertEquals(listOf(2), ids(shelf.copy(dialogBookId = 2)))
+        assertTrue(ids(shelf.copy(dialogBookId = 4)).isEmpty())
+    }
+
     @Test fun automaticPhoneShelvesAndManualOverrides() {
         for (width in listOf(320, 360, 393, 411, 480, 599)) {
             assertEquals(3, shelfColumns(width.dp, true, 0))

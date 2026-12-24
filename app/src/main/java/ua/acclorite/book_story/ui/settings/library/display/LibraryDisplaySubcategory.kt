@@ -21,7 +21,6 @@ import ua.acclorite.book_story.ui.settings.library.display.components.LibraryGri
 import ua.acclorite.book_story.ui.settings.library.display.components.LibraryLayoutOption
 import ua.acclorite.book_story.ui.settings.library.display.components.LibraryReadButtonOption
 import ua.acclorite.book_story.ui.settings.library.display.components.LibraryShowProgressOption
-import ua.acclorite.book_story.ui.settings.library.display.components.LibraryTitlePositionOption
 
 fun LazyListScope.LibraryDisplaySubcategory(
     titleColor: @Composable () -> Color = { MaterialTheme.colorScheme.primary },
@@ -51,10 +50,6 @@ fun LazyListScope.LibraryDisplaySubcategory(
                 description = stringResource(R.string.library_grayscale_covers_desc),
                 onClick = { covers.update(!covers.lastValue) }
             )
-        }
-
-        item {
-            LibraryTitlePositionOption()
         }
 
         item {

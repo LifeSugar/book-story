@@ -55,6 +55,11 @@ fun Navigator(
         context = Dispatchers.Main.immediate
     )
 
+    // Register the fallback first so the active screen can handle search or selection.
+    BackHandler(enabled = backHandlerEnabled.invoke(currentScreen.value)) {
+        navigator.pop()
+    }
+
     CompositionLocalProvider(LocalNavigator provides navigator) {
         AnimatedContent(
             modifier = modifier
@@ -67,9 +72,5 @@ fun Navigator(
             contentKey = contentKey,
             content = { content(it) }
         )
-    }
-
-    BackHandler(enabled = backHandlerEnabled.invoke(currentScreen.value)) {
-        navigator.pop()
     }
 }

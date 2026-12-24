@@ -25,6 +25,12 @@ data class LibraryState(
     val searchQuery: String = "",
     val hasFocused: Boolean = false,
 
+    // A shortcut targets a single book without entering the multi-selection UI.
+    val dialogBookId: Int? = null,
     val dialog: Dialog? = null,
     val bottomSheet: BottomSheet? = null
-)
+) {
+    fun dialogTargets(): List<SelectableBook> = books.filter { book ->
+        if (dialogBookId != null) book.data.id == dialogBookId else book.selected
+    }
+}

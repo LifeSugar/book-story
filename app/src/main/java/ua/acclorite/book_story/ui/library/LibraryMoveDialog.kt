@@ -32,16 +32,11 @@ fun LibraryMoveDialog(
     dismissDialog: (LibraryEvent.OnDismissDialog) -> Unit,
     navigateToLibrarySettings: (LibraryEvent.OnNavigateToLibrarySettings) -> Unit
 ) {
-    val selectedBooks = remember {
-        derivedStateOf {
-            books.filter { it.selected }
-        }
-    }
     val selectedCategories = remember {
         mutableStateListOf<Category>().apply {
             clear()
             categories.filterNot { it.id == -1 }.forEach { category ->
-                if (selectedBooks.value.all { it.data.categories.any { it == category.id } }) {
+                if (books.all { it.data.categories.any { it == category.id } }) {
                     add(category)
                 }
             }

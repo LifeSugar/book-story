@@ -40,13 +40,13 @@ sealed class LibraryEvent {
         val books: List<SelectableBook>
     ) : LibraryEvent()
 
-    data object OnShowMoveDialog : LibraryEvent()
+    data class OnShowMoveDialog(val bookId: Int? = null) : LibraryEvent()
 
     data class OnActionMoveDialog(
         val selectedCategories: List<Category>
     ) : LibraryEvent()
 
-    data object OnShowDeleteDialog : LibraryEvent()
+    data class OnShowDeleteDialog(val bookId: Int? = null) : LibraryEvent()
 
     data object OnActionDeleteDialog : LibraryEvent()
 

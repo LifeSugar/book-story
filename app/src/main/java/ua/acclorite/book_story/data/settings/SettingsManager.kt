@@ -29,7 +29,6 @@ import ua.acclorite.book_story.presentation.browse.model.BrowseLayout
 import ua.acclorite.book_story.presentation.browse.model.BrowseSortOrder
 import ua.acclorite.book_story.presentation.library.model.LibraryLayout
 import ua.acclorite.book_story.presentation.library.model.LibrarySortOrder
-import ua.acclorite.book_story.presentation.library.model.LibraryTitlePosition
 import ua.acclorite.book_story.presentation.reader.model.ReaderColorEffects
 import ua.acclorite.book_story.presentation.reader.model.ReaderFontThickness
 import ua.acclorite.book_story.presentation.reader.model.ReaderHorizontalGesture
@@ -268,10 +267,6 @@ class SettingsManager @Inject constructor(
     )
     val libraryGrayscaleCovers = setting<Boolean, Boolean>(
         key = booleanPreferencesKey("library_grayscale_covers"), default = false
-    )
-    val libraryTitlePosition = setting<LibraryTitlePosition, String>(
-        key = stringPreferencesKey("library_title_position"), default = LibraryTitlePosition.BELOW,
-        serialize = { it.name }, deserialize = { LibraryTitlePosition.valueOf(it) }
     )
     val libraryShowReadButton = setting<Boolean, Boolean>(
         key = booleanPreferencesKey("library_show_read_button"), default = true
