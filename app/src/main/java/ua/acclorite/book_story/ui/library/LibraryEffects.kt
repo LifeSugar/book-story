@@ -48,7 +48,7 @@ fun LibraryEffects(effects: SharedFlow<LibraryEffect>, focusRequester: FocusRequ
                 }
 
                 is LibraryEffect.OnNavigateToBrowse -> {
-                    navigator.push(BrowseScreen)
+                    navigator.push(BrowseScreen, saveInBackStack = false)
                 }
 
                 is LibraryEffect.OnNavigateToBookInfo -> {

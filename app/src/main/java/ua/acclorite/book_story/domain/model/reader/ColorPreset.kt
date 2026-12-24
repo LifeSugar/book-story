@@ -21,9 +21,13 @@ data class ColorPreset(
         val default = ColorPreset(
             id = -1,
             name = "",
-            backgroundColor = Color(0xFFFAF8FF), // Blue Light Surface (hardcoded)
-            fontColor = Color(0xFF44464F), // Blue Light OnSurfaceVariant (hardcoded)
+            backgroundColor = Color(0xFFF6F6F6),
+            fontColor = Color(0xFF272727),
             isSelected = false
         )
     }
+}
+internal fun Color.monochrome(): Color {
+    val value = red * .2126f + green * .7152f + blue * .0722f
+    return Color(value, value, value, alpha)
 }

@@ -26,6 +26,18 @@ object ReaderData {
             FontFamily.Default
         ),
         FontWithName(
+            "leaf_wenkai", UIText.StringValue("霞鹜文楷"),
+            FontFamily(Font(R.font.leaf_wenkai))
+        ),
+        FontWithName(
+            "leaf_song", UIText.StringValue("思源宋体"),
+            FontFamily(Font(R.font.leaf_song))
+        ),
+        FontWithName(
+            "leaf_literata", UIText.StringValue("Literata"),
+            provideVariableFontFamily(R.font.leaf_literata, R.font.leaf_literata_italic)
+        ),
+        FontWithName(
             "raleway",
             UIText.StringValue("Raleway"),
             provideVariableFontFamily(

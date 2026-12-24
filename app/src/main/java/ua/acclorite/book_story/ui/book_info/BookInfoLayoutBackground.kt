@@ -41,6 +41,7 @@ fun BookInfoLayoutBackground(height: Dp, image: Uri) {
                 )
             }
             .blur(3.dp),
-        alpha = 0.4f
+        alpha = 0.4f,
+        grayscale = true
     )
 }

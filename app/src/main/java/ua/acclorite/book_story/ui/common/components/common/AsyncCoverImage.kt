@@ -9,12 +9,18 @@ package ua.acclorite.book_story.ui.common.components.common
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import ua.acclorite.book_story.R
+import ua.acclorite.book_story.ui.common.helpers.LocalSettings
+
+// A draw-time filter keeps the source image and Coil's cache in full color.
+private val coverGrayscale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
 /**
  * Custom Cover Image. Has smooth appearing.
@@ -26,6 +32,7 @@ fun AsyncCoverImage(
     contentDescription: String? = stringResource(id = R.string.cover_image_content_desc),
     modifier: Modifier,
     alpha: Float = 1f,
+    grayscale: Boolean = LocalSettings.current.libraryGrayscaleCovers.value
 ) {
     AsyncImage(
         model = ImageRequest.Builder(LocalContext.current)
@@ -35,6 +42,7 @@ fun AsyncCoverImage(
         contentDescription = contentDescription,
         modifier = modifier,
         alpha = alpha,
+        colorFilter = if (grayscale) coverGrayscale else null,
         contentScale = ContentScale.Crop
     )
 }

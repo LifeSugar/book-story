@@ -8,8 +8,10 @@
 
 package ua.acclorite.book_story.ui.common.components.common
 
-import android.content.ClipData
-import android.content.ClipboardManager
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
+import ua.acclorite.book_story.ui.study.LocalStudy
 import android.content.Context
 import android.view.ActionMode
 import android.view.Menu
@@ -32,6 +34,23 @@ import androidx.compose.ui.platform.TextToolbarStatus
 import ua.acclorite.book_story.R
 
 
+private val studyActions = listOf("划线", "查词", "翻译", "讲解", "提问")
+
+// Compose 1.8 starts its selection copy undispatched. Capture only this explicit action,
+// without reading, modifying or restoring the user's system clipboard.
+private class SelectionCopy(private val real: Clipboard) : Clipboard by real {
+    private var receive: ((String) -> Unit)? = null
+    override suspend fun setClipEntry(clipEntry: ClipEntry?) {
+        val handler = receive
+        if (handler == null) real.setClipEntry(clipEntry)
+        else clipEntry?.clipData?.getItemAt(0)?.text?.toString()?.let(handler)
+    }
+    fun capture(copy: (() -> Unit)?, handler: (String) -> Unit) {
+        receive = handler
+        try { copy?.invoke() } finally { receive = null }
+    }
+}
+
 private const val MENU_ITEM_COPY = 0
 private const val MENU_ITEM_SHARE = 1
 private const val MENU_ITEM_WEB = 2
@@ -45,6 +64,7 @@ private const val MENU_ITEM_DICTIONARY = 4
 private class TextActionModeCallback(
     private val context: Context,
     var rect: Rect = Rect.Zero,
+    var onStudy: ((String) -> Unit)? = null,
     var onCopyRequested: (() -> Unit)? = null,
     var onShareRequested: (() -> Unit)? = null,
     var onWebSearchRequested: (() -> Unit)? = null,
@@ -55,28 +75,31 @@ private class TextActionModeCallback(
         requireNotNull(menu)
         requireNotNull(mode)
 
+        if (onStudy != null) studyActions.forEachIndexed { i, name ->
+            menu.add(0, 100 + i, i, name).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        }
         onCopyRequested?.let {
-            menu.add(0, MENU_ITEM_COPY, 0, context.getString(R.string.copy))
+            menu.add(0, MENU_ITEM_COPY, 10, context.getString(R.string.copy))
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         }
 
         onShareRequested?.let {
-            menu.add(0, MENU_ITEM_SHARE, 1, context.getString(R.string.share))
+            menu.add(0, MENU_ITEM_SHARE, 11, context.getString(R.string.share))
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         }
 
         onWebSearchRequested?.let {
-            menu.add(0, MENU_ITEM_WEB, 2, context.getString(R.string.web_search))
+            menu.add(0, MENU_ITEM_WEB, 12, context.getString(R.string.web_search))
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         }
 
-        onTranslateRequested?.let {
-            menu.add(0, MENU_ITEM_TRANSLATE, 3, context.getString(R.string.translate))
+        if (onStudy == null) onTranslateRequested?.let {
+            menu.add(0, MENU_ITEM_TRANSLATE, 13, context.getString(R.string.translate))
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         }
 
-        onDictionaryRequested?.let {
-            menu.add(0, MENU_ITEM_DICTIONARY, 4, context.getString(R.string.dictionary))
+        if (onStudy == null) onDictionaryRequested?.let {
+            menu.add(0, MENU_ITEM_DICTIONARY, 14, context.getString(R.string.dictionary))
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         }
 
@@ -89,6 +112,7 @@ private class TextActionModeCallback(
 
     override fun onActionItemClicked(mode: ActionMode?, item: MenuItem?): Boolean {
         when (item!!.itemId) {
+            in 100..104 -> onStudy?.invoke(studyActions[item.itemId - 100])
             MENU_ITEM_COPY -> onCopyRequested?.invoke()
             MENU_ITEM_SHARE -> onShareRequested?.invoke()
             MENU_ITEM_WEB -> onWebSearchRequested?.invoke()
@@ -142,6 +166,8 @@ private class FloatingTextActionModeCallback(
  */
 private class SelectionToolbar(
     private val view: View,
+    private val copier: SelectionCopy,
+    private val study: ua.acclorite.book_story.ui.study.Study?,
     context: Context,
     private val onCopyRequest: (() -> Unit)?,
     private val onShareRequest: ((String) -> Unit)?,
@@ -151,9 +177,6 @@ private class SelectionToolbar(
 ) : TextToolbar {
     private var actionMode: ActionMode? = null
     private val callback = TextActionModeCallback(context = context)
-
-    val clipboardManager =
-        context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
 
     override var status: TextToolbarStatus by mutableStateOf(TextToolbarStatus.Hidden)
 
@@ -169,66 +192,13 @@ private class SelectionToolbar(
             onCopyRequested?.invoke()
             onCopyRequest?.invoke()
         }
-        callback.onShareRequested = {
-            val previousClipboard = clipboardManager.primaryClip
-            onCopyRequested?.invoke()
-            val currentClipboard = clipboardManager.text
-
-            onShareRequest?.invoke(currentClipboard.toString())
-
-            if (previousClipboard != null) {
-                clipboardManager.setPrimaryClip(
-                    previousClipboard
-                )
-            } else {
-                clipboardManager.setPrimaryClip(ClipData.newPlainText(null, " "))
-            }
+        callback.onStudy = study?.let { reading ->
+            { action -> copier.capture(onCopyRequested) { reading.select(action, it, rect) } }
         }
-        callback.onWebSearchRequested = {
-            val previousClipboard = clipboardManager.primaryClip
-            onCopyRequested?.invoke()
-            val currentClipboard = clipboardManager.text
-
-            onWebSearchRequest?.invoke(currentClipboard.toString())
-
-            if (previousClipboard != null) {
-                clipboardManager.setPrimaryClip(
-                    previousClipboard
-                )
-            } else {
-                clipboardManager.setPrimaryClip(ClipData.newPlainText(null, " "))
-            }
-        }
-        callback.onTranslateRequested = {
-            val previousClipboard = clipboardManager.primaryClip
-            onCopyRequested?.invoke()
-            val currentClipboard = clipboardManager.text
-
-            onTranslateRequest?.invoke(currentClipboard.toString())
-
-            if (previousClipboard != null) {
-                clipboardManager.setPrimaryClip(
-                    previousClipboard
-                )
-            } else {
-                clipboardManager.setPrimaryClip(ClipData.newPlainText(null, " "))
-            }
-        }
-        callback.onDictionaryRequested = {
-            val previousClipboard = clipboardManager.primaryClip
-            onCopyRequested?.invoke()
-            val currentClipboard = clipboardManager.text
-
-            onDictionaryRequest?.invoke(currentClipboard.toString())
-
-            if (previousClipboard != null) {
-                clipboardManager.setPrimaryClip(
-                    previousClipboard
-                )
-            } else {
-                clipboardManager.setPrimaryClip(ClipData.newPlainText(null, " "))
-            }
-        }
+        callback.onShareRequested = { copier.capture(onCopyRequested) { onShareRequest?.invoke(it) } }
+        callback.onWebSearchRequested = { copier.capture(onCopyRequested) { onWebSearchRequest?.invoke(it) } }
+        callback.onTranslateRequested = { copier.capture(onCopyRequested) { onTranslateRequest?.invoke(it) } }
+        callback.onDictionaryRequested = { copier.capture(onCopyRequested) { onDictionaryRequest?.invoke(it) } }
 
         if (actionMode == null) {
             status = TextToolbarStatus.Shown
@@ -268,9 +238,14 @@ fun SelectionContainer(
     val view = LocalView.current
     val context = LocalContext.current
 
-    val selectionToolbar = remember {
+    val study = LocalStudy.current
+    val clipboard = LocalClipboard.current
+    val copier = remember(clipboard) { SelectionCopy(clipboard) }
+    val selectionToolbar = remember(study, copier) {
         SelectionToolbar(
             view = view,
+            copier = copier,
+            study = study,
             context = context,
 
             onCopyRequest = {
@@ -290,13 +265,14 @@ fun SelectionContainer(
             }
         )
     }
-    val isToolbarHidden = remember(selectionToolbar.status) {
+    val isToolbarHidden = remember(selectionToolbar, selectionToolbar.status) {
         derivedStateOf {
             selectionToolbar.status == TextToolbarStatus.Hidden
         }
     }
 
     CompositionLocalProvider(
+        LocalClipboard provides copier,
         LocalTextToolbar provides selectionToolbar
     ) {
         SelectionContainer {

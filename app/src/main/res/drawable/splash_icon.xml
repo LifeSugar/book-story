@@ -6,7 +6,7 @@
 
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:drawable="@drawable/app_icon"
+        android:drawable="@drawable/leaf_icon"
         android:height="80.dp"
         android:width="80.dp"
         android:gravity="center" />

@@ -22,8 +22,8 @@ class GetTextUseCase @Inject constructor(
 
         bookRepository.getText(bookId).mapCatching { readerText ->
             if (
-                readerText.filterIsInstance<ReaderText.Text>().isEmpty() ||
-                readerText.filterIsInstance<ReaderText.Chapter>().isEmpty()
+                readerText.none { it is ReaderText.Text } ||
+                readerText.none { it is ReaderText.Chapter }
             ) {
                 throw Exception("ReaderText is empty.")
             }

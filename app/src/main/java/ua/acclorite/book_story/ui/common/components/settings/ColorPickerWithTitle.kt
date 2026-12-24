@@ -74,26 +74,8 @@ fun ColorPickerWithTitle(
         RevertibleSlider(
             value = color.red to "",
             initialValue = Color(initialValue.toULong()).red,
-            title = stringResource(id = R.string.red_color),
-            onValueChange = {
-                color = color.copy(red = it)
-            }
-        )
-        RevertibleSlider(
-            value = color.green to "",
-            initialValue = Color(initialValue.toULong()).green,
-            title = stringResource(id = R.string.green_color),
-            onValueChange = {
-                color = color.copy(green = it)
-            }
-        )
-        RevertibleSlider(
-            value = color.blue to "",
-            initialValue = Color(initialValue.toULong()).blue,
-            title = stringResource(id = R.string.blue_color),
-            onValueChange = {
-                color = color.copy(blue = it)
-            }
+            title = "灰度",
+            onValueChange = { color = Color(it, it, it) }
         )
     }
 }

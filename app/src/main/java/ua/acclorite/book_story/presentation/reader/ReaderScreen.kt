@@ -6,6 +6,10 @@
 
 package ua.acclorite.book_story.presentation.reader
 
+import ua.acclorite.book_story.ui.study.Study
+import ua.acclorite.book_story.ui.study.LocalStudy
+import ua.acclorite.book_story.ui.study.StudyPanels
+import ua.acclorite.book_story.ui.study.DictionaryLayers
 import android.content.pm.ActivityInfo
 import android.os.Parcelable
 import android.view.WindowManager
@@ -47,6 +51,7 @@ import kotlinx.parcelize.Parcelize
 import ua.acclorite.book_story.core.helpers.calculateProgress
 import ua.acclorite.book_story.presentation.navigator.Screen
 import ua.acclorite.book_story.presentation.reader.model.ReaderColorEffects
+import ua.acclorite.book_story.presentation.reader.model.ReaderHorizontalGesture
 import ua.acclorite.book_story.presentation.reader.model.ReaderProgressCount
 import ua.acclorite.book_story.presentation.reader.model.ReaderTextAlignment
 import ua.acclorite.book_story.presentation.settings.SettingsModel
@@ -198,7 +203,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
             backgroundColor.value
         ) {
             when (settings.imagesColorEffects.lastValue) {
-                ReaderColorEffects.OFF -> null
+                ReaderColorEffects.OFF,
 
                 ReaderColorEffects.GRAYSCALE -> ColorFilter.colorMatrix(
                     ColorMatrix().apply { setToSaturation(0f) }
@@ -283,6 +288,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
 
         val bookProgress = remember(
             state.value.book.progress,
+            state.value.book.scrollIndex,
             state.value.text,
             settings.progressCount.value
         ) {
@@ -293,7 +299,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
 
                 ReaderProgressCount.QUANTITY -> {
                     val index =
-                        (state.value.book.progress * state.value.text.lastIndex + 1).roundToInt()
+                        if (state.value.book.progress == 1f) state.value.text.size else state.value.book.scrollIndex + 1
                     "$index / ${state.value.text.size}"
                 }
             }
@@ -301,11 +307,12 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
         val chapterProgress = remember(
             state.value.text,
             state.value.book.progress,
+            state.value.book.scrollIndex,
             state.value.currentChapter,
             state.value.currentChapterProgress,
             settings.progressCount.value
         ) {
-            if (state.value.currentChapter == null) return@remember ""
+            if (state.value.pages != null || state.value.currentChapter == null) return@remember ""
             when (settings.progressCount.lastValue) {
                 ReaderProgressCount.PERCENTAGE -> {
                     " (${state.value.currentChapterProgress.calculateProgress(2)}%)"
@@ -313,18 +320,22 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
 
                 ReaderProgressCount.QUANTITY -> {
                     val (index, length) = screenModel.findChapterIndexAndLength(
-                        (state.value.book.progress * state.value.text.lastIndex).roundToInt()
+                        if (state.value.book.progress == 1f) state.value.text.lastIndex else state.value.book.scrollIndex
                     ).apply { if (first == -1 && second == -1) return@remember "" }
                     " (${index} / ${length})"
                 }
             }
         }
-        val progress = remember(bookProgress, chapterProgress) {
+        val page = state.value.pages?.position
+        val progress = if (page != null) {
+            val percent = page.progress.calculateProgress(1)
+            "${page.number} / ${page.count}   ·   $percent%"
+        } else remember(bookProgress, chapterProgress) {
             "${bookProgress}${chapterProgress}"
         }
 
         LaunchedEffect(Unit) {
-            screenModel.init(bookId = bookId)
+            screenModel.init(bookId, settings.horizontalGesture.lastValue != ReaderHorizontalGesture.OFF)
         }
         LaunchedEffect(settings.fullscreen.value) {
             screenModel.onEvent(
@@ -383,77 +394,94 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
             fullscreen = settings.fullscreen.value
         )
 
-        ReaderContent(
-            book = state.value.book,
-            text = state.value.text,
-            bottomSheet = state.value.bottomSheet,
-            drawer = state.value.drawer,
-            listState = listState,
-            currentChapter = state.value.currentChapter,
-            nestedScrollConnection = nestedScrollConnection.value,
-            fastColorPresetChange = settings.fastColorPresetChange.value,
-            perceptionExpander = settings.perceptionExpander.value,
-            perceptionExpanderPadding = perceptionExpanderPadding,
-            perceptionExpanderThickness = perceptionExpanderThickness,
-            currentChapterProgress = state.value.currentChapterProgress,
-            isLoading = state.value.isLoading,
-            errorMessage = state.value.errorMessage,
-            checkpoints = state.value.checkpoints,
-            showMenu = state.value.showMenu,
-            lockMenu = state.value.lockMenu,
-            contentPadding = contentPadding,
-            verticalPadding = verticalPadding,
-            horizontalGesture = settings.horizontalGesture.value,
-            horizontalGestureScroll = settings.horizontalGestureScroll.value,
-            horizontalGestureSensitivity = horizontalGestureSensitivity,
-            horizontalGestureAlphaAnim = settings.horizontalGestureAlphaAnim.value,
-            horizontalGesturePullAnim = settings.horizontalGesturePullAnim.value,
-            highlightedReading = settings.highlightedReading.value,
-            highlightedReadingThickness = highlightedReadingThickness,
-            progress = progress,
-            progressBar = settings.progressBar.value,
-            progressBarPadding = progressBarPadding,
-            progressBarAlignment = settings.progressBarAlignment.value,
-            progressBarFontSize = progressBarFontSize,
-            paragraphHeight = paragraphHeight,
-            sidePadding = sidePadding,
-            bottomBarPadding = bottomBarPadding,
-            backgroundColor = backgroundColor.value,
-            fontColor = fontColor.value,
-            images = settings.images.value,
-            imagesCaptions = settings.imagesCaptions.value,
-            imagesCornersRoundness = imagesCornersRoundness,
-            imagesAlignment = settings.imagesAlignment.value,
-            imagesWidth = imagesWidth,
-            imagesColorEffects = imagesColorEffects,
-            fontFamily = settings.fontFamily.value,
-            lineHeight = lineHeight,
-            fontThickness = settings.fontThickness.value,
-            fontStyle = fontStyle,
-            chapterTitleAlignment = settings.chapterTitleAlignment.value,
-            textAlignment = settings.textAlignment.value,
-            horizontalAlignment = horizontalAlignment,
-            fontSize = settings.fontSize.value.sp,
-            letterSpacing = letterSpacing,
-            paragraphIndentation = paragraphIndentation,
-            doubleClickTranslation = settings.doubleClickTranslation.value,
-            switchColorPreset = settingsModel::onEvent,
-            leave = screenModel::onEvent,
-            restoreCheckpoint = screenModel::onEvent,
-            scroll = screenModel::onEvent,
-            changeProgress = screenModel::onEvent,
-            menuVisibility = screenModel::onEvent,
-            openShareApp = screenModel::onEvent,
-            openWebBrowser = screenModel::onEvent,
-            openTranslator = screenModel::onEvent,
-            openDictionary = screenModel::onEvent,
-            scrollToChapter = screenModel::onEvent,
-            showSettingsBottomSheet = screenModel::onEvent,
-            dismissBottomSheet = screenModel::onEvent,
-            showChaptersDrawer = screenModel::onEvent,
-            dismissDrawer = screenModel::onEvent,
-            navigateBack = screenModel::onEvent,
-            navigateToBookInfo = screenModel::onEvent
-        )
+        val reader = state.value
+        val study = remember(reader.book.id, reader.pages, reader.text, listState) {
+            if (reader.text.isEmpty()) null else Study(activity.applicationContext,
+                reader.book.filePath, reader.pages, reader.text, listState)
+        }
+        androidx.compose.runtime.SideEffect { study?.title = reader.currentChapter?.title ?: reader.book.title }
+        androidx.compose.runtime.CompositionLocalProvider(LocalPages provides reader.pages, LocalStudy provides study) {
+            if (study != null) StudyPanels(study) {
+                screenModel.onEvent(ReaderEvent.OnMenuVisibility(show = false, saveCheckpoint = false))
+            }
+            DictionaryLayers(study) {
+                ReaderContent(
+                    book = state.value.book,
+                    text = state.value.text,
+                    bottomSheet = state.value.bottomSheet,
+                    drawer = state.value.drawer,
+                    listState = listState,
+                    currentChapter = state.value.currentChapter,
+                    nestedScrollConnection = nestedScrollConnection.value,
+                    fastColorPresetChange = settings.fastColorPresetChange.value,
+                    perceptionExpander = settings.perceptionExpander.value,
+                    perceptionExpanderPadding = perceptionExpanderPadding,
+                    perceptionExpanderThickness = perceptionExpanderThickness,
+                    currentChapterProgress = state.value.currentChapterProgress,
+                    isLoading = state.value.isLoading,
+                    errorMessage = state.value.errorMessage,
+                    checkpoints = state.value.checkpoints,
+                    showMenu = state.value.showMenu,
+                    lockMenu = state.value.lockMenu,
+                    contentPadding = contentPadding,
+                    verticalPadding = verticalPadding,
+                    horizontalGesture = when {
+                        state.value.pages == null -> ReaderHorizontalGesture.OFF
+                        settings.horizontalGesture.value == ReaderHorizontalGesture.OFF ->
+                            ReaderHorizontalGesture.ON
+                        else -> settings.horizontalGesture.value
+                    },
+                    horizontalGestureSensitivity = horizontalGestureSensitivity,
+                    horizontalGestureAlphaAnim = settings.horizontalGestureAlphaAnim.value,
+                    horizontalGesturePullAnim = settings.horizontalGesturePullAnim.value,
+                    highlightedReading = settings.highlightedReading.value,
+                    highlightedReadingThickness = highlightedReadingThickness,
+                    progress = progress,
+                    progressBar = settings.progressBar.value,
+                    progressBarPadding = progressBarPadding,
+                    progressBarAlignment = settings.progressBarAlignment.value,
+                    progressBarFontSize = progressBarFontSize,
+                    paragraphHeight = paragraphHeight,
+                    sidePadding = sidePadding,
+                    bottomBarPadding = bottomBarPadding,
+                    backgroundColor = backgroundColor.value,
+                    fontColor = fontColor.value,
+                    images = settings.images.value,
+                    imagesCaptions = settings.imagesCaptions.value,
+                    imagesCornersRoundness = imagesCornersRoundness,
+                    imagesAlignment = settings.imagesAlignment.value,
+                    imagesWidth = imagesWidth,
+                    imagesColorEffects = imagesColorEffects,
+                    fontFamily = settings.fontFamily.value,
+                    lineHeight = lineHeight,
+                    fontThickness = settings.fontThickness.value,
+                    fontStyle = fontStyle,
+                    chapterTitleAlignment = settings.chapterTitleAlignment.value,
+                    textAlignment = settings.textAlignment.value,
+                    horizontalAlignment = horizontalAlignment,
+                    fontSize = settings.fontSize.value.sp,
+                    letterSpacing = letterSpacing,
+                    paragraphIndentation = paragraphIndentation,
+                    doubleClickTranslation = settings.doubleClickTranslation.value,
+                    switchColorPreset = settingsModel::onEvent,
+                    leave = screenModel::onEvent,
+                    restoreCheckpoint = screenModel::onEvent,
+                    scroll = screenModel::onEvent,
+                    changeProgress = screenModel::onEvent,
+                    menuVisibility = screenModel::onEvent,
+                    openShareApp = screenModel::onEvent,
+                    openWebBrowser = screenModel::onEvent,
+                    openTranslator = screenModel::onEvent,
+                    openDictionary = screenModel::onEvent,
+                    scrollToChapter = screenModel::onEvent,
+                    showSettingsBottomSheet = screenModel::onEvent,
+                    dismissBottomSheet = screenModel::onEvent,
+                    showChaptersDrawer = screenModel::onEvent,
+                    dismissDrawer = screenModel::onEvent,
+                    navigateBack = screenModel::onEvent,
+                    navigateToBookInfo = screenModel::onEvent
+                )
+            }
+        }
     }
 }

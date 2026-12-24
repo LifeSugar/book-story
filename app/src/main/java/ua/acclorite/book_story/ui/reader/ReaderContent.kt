@@ -55,7 +55,6 @@ fun ReaderContent(
     contentPadding: PaddingValues,
     verticalPadding: Dp,
     horizontalGesture: ReaderHorizontalGesture,
-    horizontalGestureScroll: Float,
     horizontalGestureSensitivity: Dp,
     horizontalGestureAlphaAnim: Boolean,
     horizontalGesturePullAnim: Boolean,
@@ -131,7 +130,6 @@ fun ReaderContent(
             contentPadding = contentPadding,
             verticalPadding = verticalPadding,
             horizontalGesture = horizontalGesture,
-            horizontalGestureScroll = horizontalGestureScroll,
             horizontalGestureSensitivity = horizontalGestureSensitivity,
             horizontalGestureAlphaAnim = horizontalGestureAlphaAnim,
             horizontalGesturePullAnim = horizontalGesturePullAnim,
@@ -190,7 +188,8 @@ fun ReaderContent(
 
     ReaderDrawer(
         drawer = drawer,
-        chapters = remember(text) { text.filterIsInstance<Chapter>() },
+        chapters = ua.acclorite.book_story.presentation.reader.LocalPages.current?.source?.chapters
+            ?: remember(text) { text.filterIsInstance<Chapter>() },
         currentChapter = currentChapter,
         currentChapterProgress = currentChapterProgress,
         scrollToChapter = scrollToChapter,

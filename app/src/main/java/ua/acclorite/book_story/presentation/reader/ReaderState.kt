@@ -18,6 +18,7 @@ import ua.acclorite.book_story.presentation.reader.model.Checkpoint
 
 @Immutable
 data class ReaderState(
+    val pages: PageSession? = null,
     val book: Book = Book.default,
     val text: List<ReaderText> = emptyList(),
     val listState: LazyListState = LazyListState(),

@@ -251,14 +251,14 @@
     <string name="sort_order_content_desc">排序规则</string>
     <string name="search_content_desc">搜索</string>
     <string name="clear_selected_items_content_desc">清除选中项目</string>
-    <string name="horizontal_gesture_on">开启</string>
-    <string name="horizontal_gesture_off">关闭</string>
-    <string name="horizontal_gesture_option">水平手势</string>
+    <string name="horizontal_gesture_on">分页</string>
+    <string name="horizontal_gesture_off">滚动</string>
+    <string name="horizontal_gesture_option">阅读方式 · 切换后重新打开书籍</string>
     <string name="horizontal_gesture_scroll_option">滚动比例</string>
     <string name="start_welcome_desc">来一起通往一个言辞迷人、启发思考并带领我们踏上奇妙冒险的世界！现在让我们开始一些准备吧！</string>
     <string name="horizontal_gesture_sensitivity_option">灵敏度</string>
     <string name="bottom_bar_padding_option">底部边距</string>
-    <string name="horizontal_gesture_inverse">开启（反转）</string>
+    <string name="horizontal_gesture_inverse">反向分页</string>
     <string name="app_icon_content_desc">APP图标</string>
     <string name="exit_search_content_desc">退出搜索</string>
     <string name="move_books_content_desc">移动所选书籍</string>
@@ -367,8 +367,10 @@
     <string name="categories_empty">无分类。</string>
     <string name="create_category">创建分类</string>
     <string name="default_tab">默认</string>
-    <string name="library_settings">书库</string>
-    <string name="library_settings_desc">分类、显示、标签页</string>
+    <string name="library_settings">书柜</string>
+    <string name="library_settings_desc">布局、封面、分类与标签页</string>
+    <string name="library_grayscale_covers">灰阶封面</string>
+    <string name="library_grayscale_covers_desc">书柜、历史记录和书籍详情同步使用灰阶，不修改原图</string>
     <string name="tabs_settings">标签页</string>
     <string name="categories_settings">分类</string>
     <string name="library_categories_option_note">书籍一开始被添加到默认分类但可以属于在此创建的几个自定义分类。删除此处的分类不会从书库删除书籍。按住并移动分类图标重新安排分类。</string>
@@ -391,4 +393,5 @@
     <string name="gray_theme">Iapetus</string>
     <string name="green2_theme">Io</string>
     <string name="select_all_books_content_desc">选中所有书籍</string>
+    <string name="leaf_find_chapter">搜索章节名称或输入目录序号</string>
 </resources>

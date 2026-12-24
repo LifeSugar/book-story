@@ -1,3 +1,5 @@
+import java.net.URI
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,14 +14,27 @@ plugins {
 android {
     namespace = "ua.acclorite.book_story"
     compileSdk = 36
+    compileSdkMinor = 1
+    buildToolsVersion = "36.0.0"
 
     // Default configuration
     defaultConfig {
-        applicationId = "ua.acclorite.book_story"
+        applicationId = "ua.acclorite.book_story.leaf"
+        // A distributor may supply a non-secret HTTPS endpoint. Never embed an API key.
+        val base = providers.gradleProperty("leafApiBase").orNull.orEmpty().trim().trimEnd('/')
+        if (base.isNotEmpty()) {
+            val uri = URI(base)
+            require(uri.scheme == "https" && !uri.host.isNullOrEmpty() && uri.rawUserInfo == null &&
+                uri.rawQuery == null && uri.rawFragment == null)
+        }
+        val migrateKey = providers.gradleProperty("leafMigrateLegacyKey").orNull.toBoolean()
+        buildConfigField("boolean", "LEAF_MIGRATE_LEGACY_KEY", migrateKey.toString())
+        buildConfigField("String", "LEAF_API_BASE", "\"" + base + "\"")
         minSdk = 26
         targetSdk = 36
         versionCode = 14
         versionName = "1.8.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -29,7 +44,7 @@ android {
     // Build types configuration
     buildTypes {
         getByName("debug") {
-            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-leaf.7"
         }
 
         getByName("release") {
@@ -89,6 +104,8 @@ aboutLibraries {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.6.2")
     // Core
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.1")

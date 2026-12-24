@@ -8,6 +8,11 @@ package ua.acclorite.book_story.ui.reader
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
@@ -42,14 +47,28 @@ fun ReaderChaptersDrawer(
     scrollToChapter: (ReaderEvent.OnScrollToChapter) -> Unit,
     dismissDrawer: (ReaderEvent.OnDismissDrawer) -> Unit
 ) {
-    val expandableChapters = remember(show, chapters, currentChapter) {
+    if (!show) return
+    val query = remember(show) { mutableStateOf("") }
+    val filter = query.value.trim()
+    val matches = remember(chapters, filter) {
+        if (filter.isEmpty()) chapters
+        else chapters.filterIndexed { index, chapter ->
+            chapter.title.contains(filter, ignoreCase = true) || filter.toIntOrNull() == index + 1
+        }
+    }
+    val expandableChapters = remember(show, matches, currentChapter) {
         mutableStateListOf<ExpandableChapter>().apply {
             var index = 0
-            while (index < chapters.size) {
-                val chapter = chapters.getOrNull(index) ?: continue
+            while (index < matches.size) {
+                val chapter = matches[index]
+                if (filter.isNotEmpty()) {
+                    add(ExpandableChapter(parent = chapter, expanded = false, chapters = null))
+                    index++
+                    continue
+                }
                 when (chapter.nested) {
                     false -> {
-                        val children = chapters.drop(index + 1).takeWhile { it.nested }
+                        val children = matches.subList(index + 1, matches.size).takeWhile { it.nested }
                         add(
                             ExpandableChapter(
                                 parent = chapter,
@@ -78,12 +97,22 @@ fun ReaderChaptersDrawer(
 
     ModalDrawer(
         show = show,
-        startIndex = chapters.indexOf(currentChapter).takeIf { it != -1 } ?: 0,
+        filter = filter,
+        startIndex = if (filter.isBlank()) chapters.indexOf(currentChapter).coerceAtLeast(0) else 0,
         onDismissRequest = { dismissDrawer(ReaderEvent.OnDismissDrawer) },
         header = {
             ModalDrawerTitleItem(
-                title = stringResource(id = R.string.chapters)
+                title = stringResource(id = R.string.chapters) + " · " + matches.size
             )
+            if (chapters.size > 1) {
+                OutlinedTextField(
+                    value = query.value,
+                    onValueChange = { query.value = it },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
+                    singleLine = true,
+                    placeholder = { Text(stringResource(R.string.leaf_find_chapter)) }
+                )
+            }
         }
     ) {
         expandableChapters.forEach { expandableChapter ->

@@ -9,6 +9,7 @@
 package ua.acclorite.book_story.data.parser.epub
 
 import android.util.Log
+import ua.acclorite.book_story.data.paging.PageSource
 import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,6 +42,75 @@ private val dispatcher = Dispatchers.IO.limitedParallelism(3)
 class EpubTextParser @Inject constructor(
     private val documentParser: DocumentParser
 ) : TextParser {
+
+    suspend fun openPages(cachedFile: CachedFile): PageSource {
+        val file = requireNotNull(cachedFile.rawFile)
+        return ZipFile(file).use { zip ->
+            val all = zip.entries().toList()
+            val opf = all.firstOrNull { it.name.endsWith(".opf", true) }
+            val entries = zip.getChapterEntries(opf)
+            val navigation = zip.navigationTitles(opf)
+            val toc = zip.getChapterTitleMapFromToc(all.firstOrNull { it.name.endsWith(".ncx", true) })
+            val images = all.filter { item ->
+                ExtensionsData.imageExtensions.any { item.name.endsWith(it, true) }
+            }
+            val chapters = entries.mapIndexed { i, entry ->
+                navigation[entry.name] ?: getChapterTitleFromToc(entry.name, toc)
+                    ?: ReaderText.Chapter(title = "§ ${i + 1}", nested = false)
+            }
+            PageSource(chapters, entries.map { it.size }) { i ->
+                withContext(Dispatchers.IO) {
+                    ZipFile(file).use { active ->
+                        val entry = requireNotNull(active.getEntry(entries[i].name))
+                        val doc = active.getInputStream(entry).use {
+                            Jsoup.parse(it, null, "", Parser.htmlParser())
+                        }
+                        val body = documentParser.parseDocument(
+                            document = doc, zipFile = active, imageEntries = images, includeChapter = false
+                        )
+                        val chapter = chapters[i]
+                        val known = entry.name in navigation || getChapterTitleFromToc(entry.name, toc) != null
+                        if (!known && body.isNotEmpty()) body
+                        else listOf(chapter) + body.dropWhile {
+                            it is ReaderText.Text && it.line.text.equals(chapter.title, true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun relativeTo(base: String, href: String): String {
+        val path = URLDecoder.decode(
+            href.substringBefore('#').substringBefore('?').replace("+", "%2B"), "UTF-8"
+        )
+        val parent = base.substringBeforeLast('/', "")
+        return java.nio.file.Paths.get(parent).resolve(path).normalize().toString().trimStart('/')
+    }
+
+    private fun ZipFile.navigationTitles(opf: ZipEntry?): Map<String, ReaderText.Chapter> {
+        if (opf == null) return emptyMap()
+        return runCatching {
+            val pkg = getInputStream(opf).use { Jsoup.parse(it, null, "", Parser.xmlParser()) }
+            val nav = pkg.select("manifest > item").firstOrNull {
+                "nav" in it.attr("properties").split(' ')
+            } ?: return emptyMap()
+            val entry = getEntry(relativeTo(opf.name, nav.attr("href"))) ?: return emptyMap()
+            val document = getInputStream(entry).use { Jsoup.parse(it, null, "") }
+            val toc = document.select("nav").firstOrNull {
+                it.attr("epub:type").contains("toc") || it.attr("role") == "doc-toc"
+            } ?: document.selectFirst("nav") ?: return emptyMap()
+            buildMap {
+                for (link in toc.select("a[href]")) {
+                    val name = relativeTo(entry.name, link.attr("href"))
+                    val title = link.text().trim()
+                    if (title.isNotEmpty() && name !in this) put(name, ReaderText.Chapter(
+                        title = title, nested = link.parents().count { it.tagName() == "ol" } > 1
+                    ))
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
 
     override suspend fun parse(cachedFile: CachedFile): List<ReaderText> {
         Log.i(EPUB_TAG, "Started EPUB parsing: ${cachedFile.name}.")
@@ -298,30 +368,14 @@ class EpubTextParser @Inject constructor(
                 it.readText()
             }
             val document = Jsoup.parse(opfContent, Parser.xmlParser())
-            val zipEntries = entries().toList()
-
+            val byName = entries().toList().associateBy { it.name.substringAfterLast('/').lowercase() }
             val manifestItems = document.select("manifest > item").associate {
-                it.attr("id").to(
-                    it.attr("href").let { src ->
-                        URLDecoder.decode(src, StandardCharsets.UTF_8.name())
-                    }
-                )
+                it.attr("id") to it.attr("href")
             }
-
             document.select("spine > itemref").mapNotNull { itemRef ->
-                val spineId = itemRef.attr("idref")
-                val chapterSource = manifestItems[spineId]
-                    .let { src ->
-                        if (src.isNullOrBlank()) return@mapNotNull null
-                        URLDecoder.decode(
-                            src.substringAfterLast(File.separator).lowercase(),
-                            StandardCharsets.UTF_8.name()
-                        )
-                    }
-
-                zipEntries.find { entry ->
-                    entry.name.substringAfterLast(File.separator).lowercase() == chapterSource
-                }
+                val href = manifestItems[itemRef.attr("idref")] ?: return@mapNotNull null
+                val path = relativeTo(opfEntry.name, href)
+                getEntry(path) ?: byName[path.substringAfterLast('/').lowercase()]
             }.also { entries ->
                 if (entries.isEmpty()) return@let
 

@@ -38,14 +38,6 @@ fun LazyListScope.ThemePreferencesSubcategory(
         }
 
         item {
-            AppThemeOption()
-        }
-
-        item {
-            ThemeContrastOption()
-        }
-
-        item {
             PureDarkOption()
         }
 

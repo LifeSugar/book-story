@@ -15,8 +15,8 @@ import ua.acclorite.book_story.ui.settings.library.sort.LibrarySortSubcategory
 import ua.acclorite.book_story.ui.settings.library.tabs.LibraryTabsSubcategory
 
 fun LazyListScope.LibrarySettingsCategory() {
-    LibraryCategoriesSubcategory()
     LibraryDisplaySubcategory()
+    LibraryCategoriesSubcategory()
     LibraryTabsSubcategory()
     LibrarySortSubcategory(
         showDivider = false

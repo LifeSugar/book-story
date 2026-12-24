@@ -46,6 +46,7 @@ import kotlin.math.roundToInt
 
 @HiltViewModel
 class ReaderModel @Inject constructor(
+    private val pageFactory: ua.acclorite.book_story.data.paging.PageSourceFactory,
     private val updateBookUseCase: UpdateBookUseCase,
     private val getTextUseCase: GetTextUseCase,
     private val getBookUseCase: GetBookUseCase,
@@ -61,15 +62,52 @@ class ReaderModel @Inject constructor(
     private val _effects = MutableSharedFlow<ReaderEffect>()
     val effects = _effects.asSharedFlow()
 
+    private var paged = true
+    private var pageSave: Job? = null
+
+    private fun onPage(pos: PagePosition) {
+        viewModelScope.launch {
+            val session = _state.value.pages ?: return@launch
+            _state.update {
+                it.copy(
+                    currentChapter = session.source.sections[pos.anchor.index],
+                    currentChapterProgress = pos.chapterProgress,
+                    book = it.book.copy(
+                        scrollIndex = pos.anchor.index,
+                        scrollOffset = pos.anchor.offset.inv(),
+                        progress = pos.progress
+                    )
+                )
+            }
+            pageSave?.cancel()
+            pageSave = viewModelScope.launch {
+                delay(180)
+                updateBookUseCase(_state.value.book)
+                LibraryScreen.refreshListChannel.trySend(0)
+                HistoryScreen.refreshListChannel.trySend(0)
+            }
+        }
+    }
+
     private var scrollJob: Job? = null
     private val eventStack = mutableListOf<Job>()
 
     fun onEvent(event: ReaderEvent) {
         viewModelScope.launch {
+            val pages = _state.value.pages
             when (event) {
                 is ReaderEvent.OnLoadText -> {
                     withContext(Dispatchers.Default) {
-                        val text = getTextUseCase(_state.value.book.id)
+                        val book = _state.value.book
+                        val source = if (paged) try {
+                            pageFactory.open(book)
+                        } catch (e: Exception) {
+                            ensureActive()
+                            android.util.Log.e("Leaf", "Open failed", e)
+                            null
+                        } else null
+                        val text = if (paged) source?.chapters.orEmpty() else getTextUseCase(book.id)
+                        val session = source?.let { PageSession(it, book, ::onPage) }
                         ensureActive()
 
                         if (text.isEmpty()) {
@@ -94,6 +132,8 @@ class ReaderModel @Inject constructor(
                                 book = it.book.copy(
                                     lastOpened = lastOpened
                                 ),
+                                pages = session,
+                                isLoading = session == null,
                                 text = text
                             )
                         }
@@ -104,7 +144,7 @@ class ReaderModel @Inject constructor(
                         LibraryScreen.refreshListChannel.trySend(0)
                         HistoryScreen.refreshListChannel.trySend(0)
 
-                        onEvent(ReaderEvent.OnRestoreScroll)
+                        if (session == null) onEvent(ReaderEvent.OnRestoreScroll)
                     }
                 }
 
@@ -112,13 +152,15 @@ class ReaderModel @Inject constructor(
                     snapshotFlow { _state.value.listState.layoutInfo.totalItemsCount }.first { it > 0 }
 
                     _state.value.listState.requestScrollToItem(
-                        index = _state.value.book.scrollIndex,
-                        scrollOffset = _state.value.book.scrollOffset
+                        index = if (_state.value.book.scrollOffset < 0)
+                            (_state.value.book.progress * _state.value.text.lastIndex).roundToInt()
+                        else _state.value.book.scrollIndex.coerceIn(_state.value.text.indices),
+                        scrollOffset = _state.value.book.scrollOffset.coerceAtLeast(0)
                     )
 
                     _state.update {
                         val (currentChapter, currentChapterProgress) = getChapterProgressUseCase(
-                            it.book.scrollIndex,
+                            if (it.book.progress == 1f) it.text.lastIndex else it.book.scrollIndex,
                             it.text
                         )
                         it.copy(
@@ -143,15 +185,12 @@ class ReaderModel @Inject constructor(
 
                         if (event.saveCheckpoint && event.show) {
                             val checkpoints = _state.value.checkpoints.toMutableList()
-                            checkpoints.removeIf {
-                                it.index == _state.value.listState.firstVisibleItemIndex
-                            }
-                            checkpoints.add(
-                                Checkpoint(
-                                    _state.value.listState.firstVisibleItemIndex,
-                                    _state.value.listState.firstVisibleItemScrollOffset
-                                )
+                            val point = pages?.position?.anchor ?: Checkpoint(
+                                _state.value.listState.firstVisibleItemIndex,
+                                _state.value.listState.firstVisibleItemScrollOffset
                             )
+                            checkpoints.remove(point)
+                            checkpoints.add(point)
 
                             _state.update {
                                 it.copy(checkpoints = checkpoints)
@@ -197,6 +236,10 @@ class ReaderModel @Inject constructor(
                 }
 
                 is ReaderEvent.OnScrollToChapter -> {
+                    if (pages != null) {
+                        pages.go(PageTarget(pages.source.start(event.chapter)))
+                        return@launch
+                    }
                     withContext(Dispatchers.Default) {
                         val chapterIndex = _state.value.text
                             .indexOf(event.chapter)
@@ -220,11 +263,16 @@ class ReaderModel @Inject constructor(
                 }
 
                 is ReaderEvent.OnScroll -> {
+                    if (pages != null) {
+                        pages.seek(event.progress)
+                        return@launch
+                    }
                     scrollJob?.cancel()
                     scrollJob = viewModelScope.launch(Dispatchers.IO) {
                         delay(300)
 
-                        val scrollTo = (_state.value.text.lastIndex * event.progress).roundToInt()
+                        val scrollTo = (_state.value.text.size * event.progress).toInt()
+                            .coerceIn(0, _state.value.text.lastIndex)
 
                         _state.value.listState.requestScrollToItem(
                             index = scrollTo,
@@ -236,6 +284,11 @@ class ReaderModel @Inject constructor(
                 }
 
                 is ReaderEvent.OnRestoreCheckpoint -> {
+                    if (pages != null) {
+                        _state.update { it.copy(checkpoints = it.checkpoints - event.checkpoint) }
+                        pages.go(PageTarget(event.checkpoint.index, event.checkpoint.offset))
+                        return@launch
+                    }
                     withContext(Dispatchers.Default) {
                         _state.update {
                             val checkpoints = it.checkpoints.toMutableList()
@@ -269,11 +322,16 @@ class ReaderModel @Inject constructor(
                         )
                     }
 
-                    if (
+                    if (pages != null) {
+                        pageSave?.cancel()
+                        updateBookUseCase(_state.value.book)
+                        LibraryScreen.refreshListChannel.trySend(0)
+                        HistoryScreen.refreshListChannel.trySend(0)
+                    } else if (
                         !_state.value.isLoading &&
                         _state.value.listState.layoutInfo.totalItemsCount > 0 &&
                         _state.value.text.isNotEmpty() &&
-                        _state.value.errorMessage != null
+                        _state.value.errorMessage == null
                     ) {
                         _state.update {
                             it.copy(
@@ -378,7 +436,8 @@ class ReaderModel @Inject constructor(
         }.also { eventStack.add(it) }
     }
 
-    fun init(bookId: Int) {
+    fun init(bookId: Int, usePages: Boolean) {
+        paged = usePages
         viewModelScope.launch(Dispatchers.Default) {
             val book = getBookUseCase(bookId)
 
@@ -400,6 +459,7 @@ class ReaderModel @Inject constructor(
     }
 
     fun clearAsync() {
+        pageSave?.cancel()
         viewModelScope.launch {
             eventStack.forEach { job ->
                 job.cancel()
@@ -423,7 +483,7 @@ class ReaderModel @Inject constructor(
             listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
         }.distinctUntilChanged().debounce(300).collectLatest { (index, offset) ->
             if (
-                _state.value.isLoading ||
+                _state.value.pages != null || _state.value.isLoading ||
                 listState.layoutInfo.totalItemsCount == 0 ||
                 _state.value.text.isEmpty() ||
                 _state.value.errorMessage != null
@@ -431,7 +491,7 @@ class ReaderModel @Inject constructor(
 
             val progress = calculateProgress(index)
             val (currentChapter, currentChapterProgress) = getChapterProgressUseCase(
-                index = index,
+                index = if (progress == 1f) _state.value.text.lastIndex else index,
                 text = _state.value.text
             )
 
@@ -454,21 +514,8 @@ class ReaderModel @Inject constructor(
         }
     }
 
-    fun findChapterIndexAndLength(index: Int): Pair<Int, Int> {
-        val (chapter, _) = getChapterProgressUseCase(index = index, text = _state.value.text)
-        return chapter?.let { chapter ->
-            val startIndex = _state.value.text
-                .indexOf(chapter)
-                .coerceIn(0, _state.value.text.lastIndex)
-            val endIndex = (_state.value.text.indexOfFirst {
-                it is Chapter && _state.value.text.indexOf(it) > startIndex
-            }.takeIf { it != -1 }) ?: (_state.value.text.lastIndex + 1)
-
-            val currentIndexInChapter = (index - startIndex).coerceAtLeast(1)
-            val chapterLength = endIndex - (startIndex + 1)
-            currentIndexInChapter to chapterLength
-        } ?: (-1 to -1)
-    }
+    fun findChapterIndexAndLength(index: Int): Pair<Int, Int> =
+        getChapterProgressUseCase.position(index, _state.value.text)
 
     private fun calculateProgress(firstVisibleItemIndex: Int? = null): Float {
         if (
@@ -478,14 +525,16 @@ class ReaderModel @Inject constructor(
             _state.value.errorMessage != null
         ) return _state.value.book.progress
 
-        if ((firstVisibleItemIndex ?: _state.value.listState.firstVisibleItemIndex) == 0) return 0f
-
-        val lastVisibleItemIndex = _state.value.listState.layoutInfo.visibleItemsInfo.last().index
-        if (lastVisibleItemIndex >= _state.value.text.lastIndex) return 1f
-
-        return (firstVisibleItemIndex ?: _state.value.listState.firstVisibleItemIndex)
-            .div(_state.value.text.lastIndex.toFloat())
-            .coerceAndPreventNaN()
+        val list = _state.value.listState
+        val index = firstVisibleItemIndex ?: list.firstVisibleItemIndex
+        if (index == list.firstVisibleItemIndex && !list.canScrollForward && list.canScrollBackward) {
+            return 1f
+        }
+        val item = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+        val fraction = if (index == list.firstVisibleItemIndex && item != null)
+            list.firstVisibleItemScrollOffset.toFloat() / item.size.coerceAtLeast(1)
+        else 0f
+        return ((index + fraction) / _state.value.text.size).coerceIn(0f, 0.9999f)
     }
 
     private suspend inline fun <T> MutableStateFlow<T>.update(function: (T) -> T) {

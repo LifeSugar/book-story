@@ -64,21 +64,29 @@ fun ReaderBottomBar(
     scroll: (ReaderEvent.OnScroll) -> Unit,
     changeProgress: (ReaderEvent.OnChangeProgress) -> Unit
 ) {
-    val currentIndex by remember {
+    val session = ua.acclorite.book_story.presentation.reader.LocalPages.current
+    val currentIndex by remember(session) {
         derivedStateOf {
-            listState.firstVisibleItemIndex
+            session?.position?.anchor?.index ?: listState.firstVisibleItemIndex
         }
     }
-    val checkpointsProgress = rememberCheckpointsProgress(
+    val checkpointsProgress = if (session != null) checkpoints.mapNotNull {
+        if (it == session.position?.anchor) null else session.source.progress(it.index, 0f) * 0.987f
+    } else rememberCheckpointsProgress(
         checkpoints = checkpoints,
         text = text,
         currentIndex = currentIndex
     )
-    val currentCheckpoint = rememberCurrentCheckpoint(
+    val currentCheckpoint = if (session != null)
+        checkpoints.lastOrNull { it != session.position?.anchor }
+    else rememberCurrentCheckpoint(
         checkpoints = checkpoints,
         currentIndex = currentIndex
     )
-    val checkpointDirection = rememberCheckpointDirection(
+    val checkpointDirection = if (session != null && currentCheckpoint?.index == currentIndex) {
+        if (currentCheckpoint.offset < (session.position?.anchor?.offset ?: 0)) Direction.START
+        else Direction.END
+    } else rememberCheckpointDirection(
         currentCheckpoint = currentCheckpoint,
         currentIndex = currentIndex
     )
@@ -168,7 +176,7 @@ private fun rememberCheckpointsProgress(
         val progressScale = 0.987f
         checkpoints.mapNotNull { checkpoint ->
             if (checkpoint.index == currentIndex) return@mapNotNull null
-            (checkpoint.index / text.lastIndex.toFloat()) * progressScale
+            (checkpoint.index / text.size.coerceAtLeast(1).toFloat()) * progressScale
         }
     }
 }
@@ -243,6 +251,8 @@ private fun ReaderBottomBarSlider(
     scroll: (ReaderEvent.OnScroll) -> Unit,
     changeProgress: (ReaderEvent.OnChangeProgress) -> Unit
 ) {
+    val pages = ua.acclorite.book_story.presentation.reader.LocalPages.current
+    val preview = remember { androidx.compose.runtime.mutableStateOf<Float?>(null) }
     val interactionSource = remember { MutableInteractionSource() }
     val isDragging = interactionSource.collectIsDraggedAsState()
     val animatedProgress = animateFloatAsState(book.progress)
@@ -252,10 +262,15 @@ private fun ReaderBottomBarSlider(
     }
 
     Slider(
-        value = progress,
+        value = preview.value ?: progress,
+        onValueChangeFinished = {
+            preview.value?.let { pages?.seek(it) }
+            preview.value = null
+        },
         enabled = !lockMenu,
         onValueChange = {
-            if (listState.layoutInfo.totalItemsCount > 0) {
+            if (pages != null) preview.value = it
+            else if (listState.layoutInfo.totalItemsCount > 0) {
                 scroll(ReaderEvent.OnScroll(it))
                 changeProgress(
                     ReaderEvent.OnChangeProgress(

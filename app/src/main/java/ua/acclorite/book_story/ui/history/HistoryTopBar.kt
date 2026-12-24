@@ -12,6 +12,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import ua.acclorite.book_story.ui.navigator.LocalNavigator
+import ua.acclorite.book_story.presentation.library.LibraryScreen
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -54,7 +56,13 @@ fun HistoryTopBar(
         topBars = listOf(
             TopAppBarData(
                 contentID = 0,
-                contentNavigationIcon = {},
+                contentNavigationIcon = {
+                    val navigator = LocalNavigator.current
+                    IconButton(icon = Icons.AutoMirrored.Default.ArrowBack,
+                        contentDescription = R.string.go_back_content_desc, disableOnClick = true) {
+                        navigator.push(LibraryScreen, popping = true, saveInBackStack = false)
+                    }
+                },
                 contentTitle = {
                     StyledText(stringResource(id = R.string.history_screen))
                 },

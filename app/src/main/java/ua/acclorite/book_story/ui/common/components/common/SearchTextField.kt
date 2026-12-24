@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
 import ua.acclorite.book_story.R
 
 /**
@@ -55,8 +56,7 @@ fun SearchTextField(
     LaunchedEffect(query) {
         snapshotFlow {
             query.value
-        }.debounce(50).collectLatest {
-            if (it == initialQuery) return@collectLatest
+        }.drop(1).debounce(50).collectLatest {
             onQueryChange(it)
         }
     }

@@ -47,7 +47,7 @@ fun BookStoryTheme(
     }
 
     val colorScheme = colorScheme(
-        theme = Theme.entries().find { it == theme } ?: Theme.entries().first(),
+        theme = Theme.GRAY,
         darkTheme = isDark,
         isPureDark = isPureDark,
         themeContrast = themeContrast

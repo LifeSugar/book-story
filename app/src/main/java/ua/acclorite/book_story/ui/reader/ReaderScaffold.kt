@@ -59,7 +59,6 @@ fun ReaderScaffold(
     contentPadding: PaddingValues,
     verticalPadding: Dp,
     horizontalGesture: ReaderHorizontalGesture,
-    horizontalGestureScroll: Float,
     horizontalGestureSensitivity: Dp,
     horizontalGestureAlphaAnim: Boolean,
     horizontalGesturePullAnim: Boolean,
@@ -157,12 +156,12 @@ fun ReaderScaffold(
         }
     ) {
         ReaderLayout(
+            chapterTitle = currentChapter?.title.orEmpty(),
             text = text,
             listState = listState,
             contentPadding = contentPadding,
             verticalPadding = verticalPadding,
             horizontalGesture = horizontalGesture,
-            horizontalGestureScroll = horizontalGestureScroll,
             horizontalGestureSensitivity = horizontalGestureSensitivity,
             horizontalGestureAlphaAnim = horizontalGestureAlphaAnim,
             horizontalGesturePullAnim = horizontalGesturePullAnim,

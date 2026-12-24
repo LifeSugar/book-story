@@ -122,22 +122,22 @@ class SettingsManager @Inject constructor(
         key = booleanPreferencesKey("font_style"), default = false
     )
     val fontSize = setting<Int, Int>(
-        key = intPreferencesKey("font_size"), default = 16
+        key = intPreferencesKey("font_size"), default = 18
     )
     val lineHeight = setting<Int, Int>(
-        key = intPreferencesKey("line_height"), default = 4
+        key = intPreferencesKey("line_height"), default = 10
     )
     val paragraphHeight = setting<Int, Int>(
-        key = intPreferencesKey("paragraph_height"), default = 8
+        key = intPreferencesKey("paragraph_height"), default = 2
     )
     val paragraphIndentation = setting<Int, Int>(
-        key = intPreferencesKey("paragraph_indentation_int"), default = 0
+        key = intPreferencesKey("paragraph_indentation_int"), default = 6
     )
     val sidePadding = setting<Int, Int>(
-        key = intPreferencesKey("side_padding"), default = 6
+        key = intPreferencesKey("side_padding"), default = 8
     )
     val verticalPadding = setting<Int, Int>(
-        key = intPreferencesKey("vertical_padding"), default = 0
+        key = intPreferencesKey("vertical_padding"), default = 2
     )
     val doubleClickTranslation = setting<Boolean, Boolean>(
         key = booleanPreferencesKey("double_click_translation"), default = false
@@ -153,7 +153,7 @@ class SettingsManager @Inject constructor(
         key = intPreferencesKey("letter_spacing"), default = 0
     )
     val cutoutPadding = setting<Boolean, Boolean>(
-        key = booleanPreferencesKey("cutout_padding"), default = false
+        key = booleanPreferencesKey("cutout_padding"), default = true
     )
     val fullscreen = setting<Boolean, Boolean>(
         key = booleanPreferencesKey("fullscreen"), default = true
@@ -185,11 +185,11 @@ class SettingsManager @Inject constructor(
         serialize = { it.toDouble() }, deserialize = { it.toFloat() }
     )
     val horizontalGesture = setting<ReaderHorizontalGesture, String>(
-        key = stringPreferencesKey("horizontal_gesture"), default = ReaderHorizontalGesture.OFF,
+        key = stringPreferencesKey("horizontal_gesture"), default = ReaderHorizontalGesture.ON,
         serialize = { it.name }, deserialize = { ReaderHorizontalGesture.valueOf(it) }
     )
     val horizontalGestureScroll = setting<Float, Double>(
-        key = doublePreferencesKey("horizontal_gesture_scroll"), default = 0.7f,
+        key = doublePreferencesKey("horizontal_gesture_scroll"), default = 0.96f,
         serialize = { it.toDouble() }, deserialize = { it.toFloat() }
     )
     val horizontalGestureSensitivity = setting<Float, Double>(
@@ -197,10 +197,10 @@ class SettingsManager @Inject constructor(
         serialize = { it.toDouble() }, deserialize = { it.toFloat() }
     )
     val horizontalGestureAlphaAnim = setting<Boolean, Boolean>(
-        key = booleanPreferencesKey("horizontal_gesture_alpha_anim_bool"), default = true
+        key = booleanPreferencesKey("horizontal_gesture_alpha_anim_bool"), default = false
     )
     val horizontalGesturePullAnim = setting<Boolean, Boolean>(
-        key = booleanPreferencesKey("horizontal_gesture_pull_anim"), default = true
+        key = booleanPreferencesKey("horizontal_gesture_pull_anim"), default = false
     )
     val bottomBarPadding = setting<Int, Int>(
         key = intPreferencesKey("bottom_bar_padding"), default = 0
@@ -213,7 +213,7 @@ class SettingsManager @Inject constructor(
     )
     val chapterTitleAlignment = setting<ReaderTextAlignment, String>(
         key = stringPreferencesKey("chapter_title_alignment"),
-        default = ReaderTextAlignment.JUSTIFY,
+        default = ReaderTextAlignment.CENTER,
         serialize = { it.name }, deserialize = { ReaderTextAlignment.valueOf(it) }
     )
     val images = setting<Boolean, Boolean>(
@@ -238,17 +238,17 @@ class SettingsManager @Inject constructor(
         serialize = { it.name }, deserialize = { ReaderColorEffects.valueOf(it) }
     )
     val progressBar = setting<Boolean, Boolean>(
-        key = booleanPreferencesKey("progress_bar"), default = false
+        key = booleanPreferencesKey("progress_bar"), default = true
     )
     val progressBarPadding = setting<Int, Int>(
         key = intPreferencesKey("progress_bar_padding"), default = 4
     )
     val progressBarAlignment = setting<HorizontalAlignment, String>(
-        key = stringPreferencesKey("progress_bar_alignment"), default = HorizontalAlignment.CENTER,
+        key = stringPreferencesKey("progress_bar_alignment"), default = HorizontalAlignment.END,
         serialize = { it.name }, deserialize = { HorizontalAlignment.valueOf(it) }
     )
     val progressBarFontSize = setting<Int, Int>(
-        key = intPreferencesKey("progress_bar_font_size"), default = 8
+        key = intPreferencesKey("progress_bar_font_size"), default = 6
     )
     val progressCount = setting<ReaderProgressCount, String>(
         key = stringPreferencesKey("progress_count"), default = ReaderProgressCount.PERCENTAGE,
@@ -265,6 +265,9 @@ class SettingsManager @Inject constructor(
     )
     val libraryGridSize = setting<Int, Int>(
         key = intPreferencesKey("library_grid_size"), default = 0
+    )
+    val libraryGrayscaleCovers = setting<Boolean, Boolean>(
+        key = booleanPreferencesKey("library_grayscale_covers"), default = false
     )
     val libraryTitlePosition = setting<LibraryTitlePosition, String>(
         key = stringPreferencesKey("library_title_position"), default = LibraryTitlePosition.BELOW,

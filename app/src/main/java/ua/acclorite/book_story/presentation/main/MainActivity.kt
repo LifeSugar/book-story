@@ -21,7 +21,6 @@ import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.collections.immutable.persistentListOf
 import ua.acclorite.book_story.R
 import ua.acclorite.book_story.data.settings.SettingsManager
 import ua.acclorite.book_story.presentation.browse.BrowseModel
@@ -30,12 +29,9 @@ import ua.acclorite.book_story.presentation.history.HistoryModel
 import ua.acclorite.book_story.presentation.history.HistoryScreen
 import ua.acclorite.book_story.presentation.library.LibraryModel
 import ua.acclorite.book_story.presentation.library.LibraryScreen
-import ua.acclorite.book_story.presentation.navigator.NavigatorItem
 import ua.acclorite.book_story.presentation.navigator.StackEvent
 import ua.acclorite.book_story.presentation.settings.SettingsModel
 import ua.acclorite.book_story.presentation.start.StartScreen
-import ua.acclorite.book_story.ui.common.components.navigation_bar.NavigationBar
-import ua.acclorite.book_story.ui.common.components.navigation_rail.NavigationRail
 import ua.acclorite.book_story.ui.common.helpers.ProvideSettings
 import ua.acclorite.book_story.ui.main.MainActivityKeyboardManager
 import ua.acclorite.book_story.ui.navigator.Navigator
@@ -86,30 +82,6 @@ class MainActivity : AppCompatActivity() {
             )
 
             ProvideSettings(settings) {
-                val tabs = persistentListOf(
-                    NavigatorItem(
-                        screen = LibraryScreen,
-                        title = R.string.library_screen,
-                        tooltip = R.string.library_content_desc,
-                        selectedIcon = R.drawable.library_screen_filled,
-                        unselectedIcon = R.drawable.library_screen_outlined
-                    ),
-                    NavigatorItem(
-                        screen = HistoryScreen,
-                        title = R.string.history_screen,
-                        tooltip = R.string.history_content_desc,
-                        selectedIcon = R.drawable.history_screen_filled,
-                        unselectedIcon = R.drawable.history_screen_outlined
-                    ),
-                    NavigatorItem(
-                        screen = BrowseScreen,
-                        title = R.string.browse_screen,
-                        tooltip = R.string.browse_content_desc,
-                        selectedIcon = R.drawable.browse_screen_filled,
-                        unselectedIcon = R.drawable.browse_screen_outlined
-                    )
-                )
-
                 MainActivityKeyboardManager()
 
                 if (settings.initialized.collectAsStateWithLifecycle().value) {
@@ -151,8 +123,6 @@ class MainActivity : AppCompatActivity() {
                                             Transitions.FadeTransitionIn
                                                 .togetherWith(Transitions.FadeTransitionOut)
                                         },
-                                        navigationBar = { NavigationBar(tabs = tabs) },
-                                        navigationRail = { NavigationRail(tabs = tabs) }
                                     ) { tab ->
                                         tab.Content()
                                     }
@@ -170,7 +140,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        cacheDir.deleteRecursively()
+        cacheDir.listFiles()?.filter { it.name != "leaf-pages" }?.forEach { it.deleteRecursively() }
         super.onDestroy()
     }
 }

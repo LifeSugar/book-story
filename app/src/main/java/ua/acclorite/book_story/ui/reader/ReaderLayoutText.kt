@@ -24,6 +24,7 @@ import ua.acclorite.book_story.ui.theme.model.HorizontalAlignment
 
 @Composable
 fun LazyItemScope.ReaderLayoutText(
+    index: Int,
     showMenu: Boolean,
     entry: ReaderText,
     imagesCornersRoundness: Dp,
@@ -81,6 +82,7 @@ fun LazyItemScope.ReaderLayoutText(
 
         is ReaderText.Text -> {
             ReaderLayoutTextParagraph(
+                index = index,
                 paragraph = entry,
                 showMenu = showMenu,
                 fontFamily = fontFamily,

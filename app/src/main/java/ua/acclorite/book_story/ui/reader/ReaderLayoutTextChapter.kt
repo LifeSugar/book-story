@@ -60,7 +60,7 @@ fun LazyItemScope.ReaderLayoutTextChapter(
         )
 
         Spacer(modifier = Modifier.height(16.dp))
-        HorizontalDivider(color = fontColor.copy(0.4f))
+        HorizontalDivider(Modifier.padding(horizontal = sidePadding), color = fontColor.copy(0.14f))
         Spacer(modifier = Modifier.height(16.dp))
     }
 }

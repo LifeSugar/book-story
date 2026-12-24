@@ -6,7 +6,7 @@
 
 <resources>
     <!-- Basic Strings -->
-    <string name="app_name" translatable="false">Book\'s Story</string>
+    <string name="app_name" translatable="false">Leaf · Book\'s Story</string>
     <string name="default_string">Default</string>
 
     <!-- Screens -->
@@ -136,7 +136,9 @@
     <string name="browse_settings">Browse</string>
     <string name="browse_settings_desc">Scan, display</string>
     <string name="library_settings">Library</string>
-    <string name="library_settings_desc">Categories, display, tabs</string>
+    <string name="library_settings_desc">Layout, covers, categories and tabs</string>
+    <string name="library_grayscale_covers">Grayscale covers</string>
+    <string name="library_grayscale_covers_desc">Show grayscale covers in the library, history and book details. Original images are preserved.</string>
 
     <!-- Settings subcategories -->
     <string name="font_reader_settings">Font</string>
@@ -222,7 +224,7 @@
     <string name="screen_orientation_option">Screen orientation</string>
     <string name="custom_screen_brightness_option">Custom brightness</string>
     <string name="screen_brightness_option">Brightness</string>
-    <string name="horizontal_gesture_option">Horizontal gesture</string>
+    <string name="horizontal_gesture_option">Page turns · reopen the book to switch modes</string>
     <string name="horizontal_gesture_scroll_option">Scroll fraction</string>
     <string name="horizontal_gesture_sensitivity_option">Sensitivity</string>
     <string name="horizontal_gesture_alpha_anim_option">Visibility animation</string>
@@ -647,4 +649,5 @@
     <string name="remove_content_desc">Remove</string>
     <string name="note_content_desc">Note</string>
 
+    <string name="leaf_find_chapter">Chapter name or number</string>
 </resources>

@@ -7,6 +7,11 @@
 package ua.acclorite.book_story.ui.reader
 
 import android.os.Build
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextDirection
+import ua.acclorite.book_story.presentation.reader.LocalPages
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
@@ -43,19 +48,25 @@ import ua.acclorite.book_story.ui.common.components.common.LazyColumnWithScrollb
 import ua.acclorite.book_story.ui.common.components.common.SelectionContainer
 import ua.acclorite.book_story.ui.common.components.common.SpacedItem
 import ua.acclorite.book_story.ui.common.helpers.LocalActivity
-import ua.acclorite.book_story.ui.common.helpers.noRippleClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.runtime.rememberUpdatedState
 import ua.acclorite.book_story.ui.common.helpers.showToast
 import ua.acclorite.book_story.ui.reader.model.FontWithName
 import ua.acclorite.book_story.ui.theme.model.HorizontalAlignment
 
 @Composable
 fun ReaderLayout(
+    chapterTitle: String,
     text: List<ReaderText>,
     listState: LazyListState,
     contentPadding: PaddingValues,
     verticalPadding: Dp,
     horizontalGesture: ReaderHorizontalGesture,
-    horizontalGestureScroll: Float,
     horizontalGestureSensitivity: Dp,
     horizontalGestureAlphaAnim: Boolean,
     horizontalGesturePullAnim: Boolean,
@@ -96,6 +107,10 @@ fun ReaderLayout(
     openDictionary: (ReaderEvent.OnOpenDictionary) -> Unit
 ) {
     val activity = LocalActivity.current
+    val pages = LocalPages.current
+    val toggleMenu = rememberUpdatedState<() -> Unit> {
+        menuVisibility(ReaderEvent.OnMenuVisibility(show = !showMenu, saveCheckpoint = true))
+    }
     SelectionContainer(
         onCopyRequested = {
             if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
@@ -139,38 +154,75 @@ fun ReaderLayout(
                 .background(backgroundColor)
                 .then(
                     if (!isLoading && toolbarHidden) {
-                        Modifier.noRippleClickable(
-                            onClick = {
-                                menuVisibility(
-                                    ReaderEvent.OnMenuVisibility(
-                                        show = !showMenu,
-                                        saveCheckpoint = true
-                                    )
+                        Modifier.semantics {
+                            onClick { toggleMenu.value(); true }
+                        }.pointerInput(listState, horizontalGesture, pages, lineHeight, showMenu) {
+                            awaitEachGesture {
+                                // Let selection, double-tap translation and scrolling claim their gestures first.
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                                if (up.uptimeMillis - down.uptimeMillis >= viewConfiguration.longPressTimeoutMillis ||
+                                    (up.position - down.position).getDistance() > viewConfiguration.touchSlop
+                                ) return@awaitEachGesture
+                                val x = down.position.x / size.width
+                                if (showMenu || horizontalGesture == ReaderHorizontalGesture.OFF ||
+                                    x in 0.30f..0.60f || down.position.y < size.height * 0.12f
+                                ) toggleMenu.value()
+                                else if (pages != null) pages.turn(
+                                    (x > 0.60f) != (horizontalGesture == ReaderHorizontalGesture.INVERSE)
                                 )
                             }
-                        )
+                        }
                     } else Modifier
                 )
                 .padding(contentPadding)
                 .padding(vertical = verticalPadding)
                 .readerHorizontalGesture(
-                    listState = listState,
                     horizontalGesture = horizontalGesture,
-                    horizontalGestureScroll = horizontalGestureScroll,
                     horizontalGestureSensitivity = horizontalGestureSensitivity,
                     horizontalGestureAlphaAnim = horizontalGestureAlphaAnim,
                     horizontalGesturePullAnim = horizontalGesturePullAnim,
                     isLoading = isLoading
                 )
         ) {
-            LazyColumnWithScrollbar(
+            if (pages != null) {
+                val body = TextStyle(
+                    fontFamily = fontFamily.font, fontWeight = fontThickness.thickness,
+                    textAlign = textAlignment.textAlignment, textDirection = TextDirection.Content,
+                    textIndent = TextIndent(firstLine = paragraphIndentation),
+                    fontStyle = fontStyle, letterSpacing = letterSpacing, fontSize = fontSize,
+                    lineHeight = lineHeight, color = fontColor, lineBreak = LineBreak.Paragraph
+                )
+                PagedLayout(
+                    session = pages, paper = backgroundColor,
+                    modifier = Modifier.weight(1f).fillMaxSize()
+                        .padding(horizontal = sidePadding, vertical = 12.dp),
+                    body = body,
+                    title = body.copy(
+                        textIndent = null, fontSize = fontSize * 1.35f,
+                        fontWeight = FontWeight.Medium, lineHeight = lineHeight * 1.35f,
+                        textAlign = chapterTitleAlignment.textAlignment
+                    ),
+                    gap = paragraphHeight,
+                    images = images, captions = imagesCaptions, imageWidth = imagesWidth,
+                    imageAlignment = imagesAlignment.alignment, corners = imagesCornersRoundness,
+                    effects = imagesColorEffects,
+                    highlight = if (highlightedReading) highlightedReadingThickness else null,
+                    translate = if (doubleClickTranslation && toolbarHidden) { line ->
+                        openTranslator(ReaderEvent.OnOpenTranslator(
+                            textToTranslate = line, translateWholeParagraph = true
+                        ))
+                    } else null,
+                    toggle = toggleMenu.value
+                )
+            } else LazyColumnWithScrollbar(
                 state = listState,
                 enableScrollbar = false,
                 parentModifier = Modifier.weight(1f),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     top = (WindowInsets.displayCutout.asPaddingValues()
-                        .calculateTopPadding() + paragraphHeight)
+                        .calculateTopPadding() - contentPadding.calculateTopPadding() + paragraphHeight)
                         .coerceAtLeast(18.dp),
                     bottom = (WindowInsets.displayCutout.asPaddingValues()
                         .calculateBottomPadding() + paragraphHeight)
@@ -191,9 +243,13 @@ fun ReaderLayout(
                                 index = index,
                                 spacing = paragraphHeight
                             ) {
+                                val study = ua.acclorite.book_story.ui.study.LocalStudy.current
+                                val marked = if (entry is ReaderText.Text && study != null)
+                                    ReaderText.Text(study.decorate(entry.line, index, 0)) else entry
                                 ReaderLayoutText(
+                                    index = index,
                                     showMenu = showMenu,
-                                    entry = entry,
+                                    entry = marked,
                                     imagesCornersRoundness = imagesCornersRoundness,
                                     imagesAlignment = imagesAlignment,
                                     imagesWidth = imagesWidth,
@@ -224,11 +280,12 @@ fun ReaderLayout(
             }
 
             AnimatedVisibility(
-                visible = !showMenu && progressBar,
+                visible = (pages != null || !showMenu) && progressBar,
                 enter = slideInVertically { it } + expandVertically(),
                 exit = slideOutVertically { it } + shrinkVertically()
             ) {
                 ReaderProgressBar(
+                    chapterTitle = chapterTitle,
                     progress = progress,
                     progressBarPadding = progressBarPadding,
                     progressBarAlignment = progressBarAlignment,

@@ -11,6 +11,7 @@ import ua.acclorite.book_story.core.log.logI
 import ua.acclorite.book_story.domain.model.reader.ColorPreset
 import ua.acclorite.book_story.domain.repository.ColorPresetRepository
 import javax.inject.Inject
+import ua.acclorite.book_story.domain.model.reader.monochrome
 
 class GetColorPresetsUseCase @Inject constructor(
     private val colorPresetRepository: ColorPresetRepository
@@ -22,7 +23,10 @@ class GetColorPresetsUseCase @Inject constructor(
         return colorPresetRepository.getColorPresets().fold(
             onSuccess = {
                 logI("Successfully got [${it.size}] color presets.")
-                it
+                it.map { preset -> preset.copy(
+                    backgroundColor = preset.backgroundColor.monochrome(),
+                    fontColor = preset.fontColor.monochrome()
+                ) }
             },
             onFailure = {
                 logE("Could not get color presets with error: ${it.message}")

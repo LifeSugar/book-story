@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.withContext
 import ua.acclorite.book_story.domain.model.reader.ColorPreset
 import ua.acclorite.book_story.domain.use_case.category.AddCategoryUseCase
@@ -73,7 +74,21 @@ class SettingsModel @Inject constructor(
             var colorPresets = getColorPresetsUseCase()
 
             if (colorPresets.isEmpty()) {
-                updateColorPresetUseCase(ColorPreset.default)
+                val zh = java.util.Locale.getDefault().language == "zh"
+                val paper = ColorPreset.default
+                updateColorPresetUseCase(paper.copy(name = if (zh) "书纸" else "Paper"))
+                updateColorPresetUseCase(paper.copy(
+                    name = if (zh) "浅灰" else "Gray",
+                    backgroundColor = Color(0xFFE6E6E6), fontColor = Color(0xFF303030)
+                ))
+                updateColorPresetUseCase(paper.copy(
+                    name = if (zh) "夜读" else "Night",
+                    backgroundColor = Color(0xFF161616), fontColor = Color(0xFFD0D0D0)
+                ))
+                updateColorPresetUseCase(paper.copy(
+                    name = if (zh) "纯白" else "White",
+                    backgroundColor = Color.White, fontColor = Color(0xFF171717)
+                ))
                 getColorPresetsUseCase().first().selectColorPreset()
                 colorPresets = getColorPresetsUseCase()
             }
@@ -292,17 +307,12 @@ class SettingsModel @Inject constructor(
                         colorPresetJob = viewModelScope.launch(Dispatchers.Default) {
                             val colorPreset = _state.value.colorPresets.getColorPresetById(event.id)
                                 ?: return@launch
+                            val paper = if (colorPreset.backgroundColor.red > .5f)
+                                Random.nextInt(0, 64) else Random.nextInt(198, 256)
+                            val ink = 255 - paper
                             val shuffledColorPreset = colorPreset.copy(
-                                backgroundColor = colorPreset.backgroundColor.copy(
-                                    red = Random.nextFloat(),
-                                    green = Random.nextFloat(),
-                                    blue = Random.nextFloat()
-                                ),
-                                fontColor = colorPreset.fontColor.copy(
-                                    red = Random.nextFloat(),
-                                    green = Random.nextFloat(),
-                                    blue = Random.nextFloat()
-                                )
+                                backgroundColor = Color(paper, paper, paper),
+                                fontColor = Color(ink, ink, ink)
                             )
 
                             ensureActive()

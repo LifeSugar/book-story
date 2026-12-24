@@ -18,6 +18,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import ua.acclorite.book_story.ui.navigator.LocalNavigator
+import ua.acclorite.book_story.presentation.library.LibraryScreen
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -85,7 +87,13 @@ fun BrowseTopBar(
         topBars = listOf(
             TopAppBarData(
                 contentID = 0,
-                contentNavigationIcon = {},
+                contentNavigationIcon = {
+                    val navigator = LocalNavigator.current
+                    IconButton(icon = Icons.AutoMirrored.Default.ArrowBack,
+                        contentDescription = R.string.go_back_content_desc, disableOnClick = true) {
+                        navigator.push(LibraryScreen, popping = true, saveInBackStack = false)
+                    }
+                },
                 contentTitle = {
                     StyledText(
                         text = stringResource(id = R.string.browse_screen),

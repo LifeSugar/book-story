@@ -54,7 +54,7 @@ fun AboutLayout(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painterResource(id = R.drawable.app_icon),
+                    painterResource(id = R.drawable.leaf_icon),
                     contentDescription = stringResource(id = R.string.app_icon_content_desc),
                     modifier = Modifier
                         .padding(14.dp)

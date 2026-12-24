@@ -60,6 +60,7 @@ import ua.acclorite.book_story.ui.common.helpers.noRippleClickable
 fun ModalDrawer(
     show: Boolean,
     startIndex: Int = 0,
+    filter: String = "",
     onDismissRequest: () -> Unit,
     header: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit
@@ -143,7 +144,7 @@ fun ModalDrawer(
             ) {
                 header()
                 LazyColumnWithScrollbar(
-                    state = rememberLazyListState(startIndex),
+                    state = androidx.compose.runtime.key(filter) { rememberLazyListState(startIndex) },
                     modifier = Modifier.fillMaxSize(),
                     scrollbarSettings = ScrollbarData.primarySelectableScrollbar,
                     contentPadding = PaddingValues(vertical = 9.dp)

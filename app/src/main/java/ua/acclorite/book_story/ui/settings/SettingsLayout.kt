@@ -17,6 +17,10 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.LocalLibrary
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material.icons.outlined.AutoAwesome
+import ua.acclorite.book_story.ui.study.AssistantSettings
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -33,6 +37,8 @@ fun SettingsLayout(
     navigateToLibrarySettings: () -> Unit,
     navigateToBrowseSettings: () -> Unit
 ) {
+    val showAssistant = remember { mutableStateOf(false) }
+    if (showAssistant.value) AssistantSettings { showAssistant.value = false }
     LazyColumnWithScrollbar(
         Modifier
             .fillMaxSize()
@@ -71,6 +77,15 @@ fun SettingsLayout(
             ) {
                 navigateToReaderSettings()
             }
+        }
+
+        item {
+            SettingsLayoutItem(
+                index = 1,
+                icon = Icons.Outlined.AutoAwesome,
+                title = "阅读助手",
+                description = "API、模型、查词和翻译语言"
+            ) { showAssistant.value = true }
         }
 
         item {

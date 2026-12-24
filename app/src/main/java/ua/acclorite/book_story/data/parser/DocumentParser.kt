@@ -193,7 +193,7 @@ class DocumentParser @Inject constructor(
         yield()
 
         if (
-            readerText.filterIsInstance<ReaderText.Text>().isEmpty() ||
+            readerText.none { it is ReaderText.Text || it is ReaderText.Image } ||
             (includeChapter && readerText.filterIsInstance<ReaderText.Chapter>().isEmpty())
         ) {
             return emptyList()

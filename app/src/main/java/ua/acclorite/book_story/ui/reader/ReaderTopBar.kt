@@ -127,6 +127,7 @@ fun ReaderTopBar(
                 )
             },
             actions = {
+                ua.acclorite.book_story.ui.study.StudyActions()
                 if (currentChapter != null) {
                     IconButton(
                         icon = Icons.Rounded.Menu,

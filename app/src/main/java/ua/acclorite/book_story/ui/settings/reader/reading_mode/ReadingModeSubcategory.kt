@@ -18,7 +18,6 @@ import ua.acclorite.book_story.ui.settings.components.SettingsSubcategory
 import ua.acclorite.book_story.ui.settings.reader.reading_mode.components.HorizontalGestureAlphaAnimOption
 import ua.acclorite.book_story.ui.settings.reader.reading_mode.components.HorizontalGestureOption
 import ua.acclorite.book_story.ui.settings.reader.reading_mode.components.HorizontalGesturePullAnimOption
-import ua.acclorite.book_story.ui.settings.reader.reading_mode.components.HorizontalGestureScrollOption
 import ua.acclorite.book_story.ui.settings.reader.reading_mode.components.HorizontalGestureSensitivityOption
 
 fun LazyListScope.ReadingModeSubcategory(
@@ -35,10 +34,6 @@ fun LazyListScope.ReadingModeSubcategory(
     ) {
         item {
             HorizontalGestureOption()
-        }
-
-        item {
-            HorizontalGestureScrollOption()
         }
 
         item {
